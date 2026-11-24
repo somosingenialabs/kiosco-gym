@@ -1,0 +1,48 @@
+{
+  "name": "gym-kiosk",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "demo": "node scripts/dev/demo.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test:units": "tsx scripts/check-units.ts",
+    "test:db": "bash supabase/tests/run.sh",
+    "create-users": "tsx --env-file=.env.local scripts/create-users.ts",
+    "backup:images": "tsx --env-file=.env.local scripts/backup-images.ts",
+    "test:ui": "tsx scripts/check-ui.ts",
+    "fotos:descargar": "tsx scripts/download-images.ts",
+    "seed:products": "tsx scripts/seed-products.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/montserrat": "^5.3.0",
+    "@fontsource-variable/playfair-display": "^5.3.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "pg": "^8.23.1",
+    "playwright-core": "^1.65.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
