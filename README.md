@@ -1,8 +1,12 @@
 # Kiosco y stock para gimnasios
 
 Next.js 16 (App Router, Cache Components) + Supabase (Postgres, Auth, Storage) + Zod + Tailwind.
-Este repositorio contiene la capa de datos e infraestructura; la UI se construye encima del contrato
-de `src/types/domain.ts` y de las server actions en `src/actions/`.
+Punto de venta y control de stock para el kiosco de One Wellness Club: kiosco con caja, venta al
+personal a cuenta y administración de inventario, cajas, ventas y personal.
+
+**Para entender la app y modificarla, empezá por [HANDOFF.md](HANDOFF.md)**: funcionamiento,
+arquitectura, reglas que no se rompen y reglas de diseño. Para publicarla, ver
+[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
 ## Modo demostración
 
