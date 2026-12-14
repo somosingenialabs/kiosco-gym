@@ -233,6 +233,7 @@ Si tras instalar querés cambiar de usuario o cerrar sesión, usá el menú de u
    git push
    ```
 2. Netlify detecta el cambio en `main` y despliega solo. En **Deploys** debería verse un despliegue nuevo como "Published" en pocos minutos. Si falla, el anterior sigue publicado.
+   **Importante:** con Netlify Free y el repositorio privado, solo se publican los commits de miembros del equipo de Netlify. Los de otra persona llegan a GitHub, pero no se publican.
 3. Si el cambio incluye un archivo nuevo en `supabase\migrations\`, ejecutalo primero en el **SQL Editor** de Supabase (no se aplica solo).
 
 ### Backup de fotos (`backup:images`)
@@ -253,6 +254,7 @@ Descarga todas las fotos a `backups\imagenes-AAAA-MM-DD` dentro del proyecto (es
 ### Qué mirar si algo falla
 - **Pantalla de error o "Falta la variable de entorno ...":** falta una variable en Netlify (**Environment variables**). Cargala y redesplegá.
 - **No se puede ingresar:** revisá en **Authentication > Users** que el usuario exista; volvé a correr `create-users` para restablecer la contraseña. Al cambiar un rol hay que cerrar sesión y volver a entrar.
+- **"Build blocked: Unrecognized Git contributor" en Netlify:** el autor del commit no es miembro del equipo de Netlify. El sitio sigue con la versión anterior. Revisá con qué correo se hizo el commit (`git log -1`) y quiénes son miembros del equipo.
 - **"Page not found" de Netlify en todas las páginas:** falta el adaptador de Next.js. Revisá que `netlify.toml` esté en el repositorio con `@netlify/plugin-nextjs` y volvé a desplegar.
 - **Netlify pide iniciar sesión antes de mostrar la app:** el sitio está privado (ver 4.7).
 - **La app no carga datos:** mirá si Supabase está en pausa (en Free pasa tras una semana sin actividad; se reactiva desde su panel) o con problemas (<https://status.supabase.com>) y **Settings > Usage**.
