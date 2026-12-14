@@ -18,7 +18,7 @@ Convenciones:
 |---|---|---|---|
 | Supabase | Base de datos, usuarios y fotos | Free, región Ohio (`us-east-2`) | USD 0 |
 | Netlify | Publicar la app en internet | Free | USD 0 |
-| GitHub | Guardar el código (Netlify lo toma de ahí) | Gratis, repositorio privado | USD 0 |
+| GitHub | Guardar el código (Netlify lo toma de ahí) | Gratis, repositorio público | USD 0 |
 | **Total** | | | **USD 0** |
 
 - **Límites de Supabase Free:** 500 MB de base, 1 GB de fotos, **sin backups automáticos**, y el proyecto **se pausa tras una semana sin actividad**.
@@ -126,7 +126,7 @@ En esta guía, Netlify no recibe el código desde tu computadora: lo toma de un 
    git --version
    ```
    **Debería verse** `git version 2.x`.
-3. En GitHub, botón **New repository** (el `+` de arriba a la derecha). Nombre `one-kiosco`, marcá **Private**, **sin** README, sin .gitignore y sin licencia. Creá el repositorio. **Debería verse** una página con una dirección `https://github.com/<tu-usuario>/one-kiosco.git`.
+3. En GitHub, botón **New repository** (el `+` de arriba a la derecha). Nombre `one-kiosco`, marcá **Public** (con Netlify Free, un repositorio privado solo publica commits de miembros del equipo de Netlify), **sin** README, sin .gitignore y sin licencia. Creá el repositorio. **Debería verse** una página con una dirección `https://github.com/<tu-usuario>/one-kiosco.git`.
 4. En PowerShell, dentro de la carpeta del proyecto, configurá tu identidad (una sola vez en esta computadora):
    ```
    git config --global user.name "<tu nombre>"
@@ -233,7 +233,7 @@ Si tras instalar querés cambiar de usuario o cerrar sesión, usá el menú de u
    git push
    ```
 2. Netlify detecta el cambio en `main` y despliega solo. En **Deploys** debería verse un despliegue nuevo como "Published" en pocos minutos. Si falla, el anterior sigue publicado.
-   **Importante:** con Netlify Free y el repositorio privado, solo se publican los commits de miembros del equipo de Netlify. Los de otra persona llegan a GitHub, pero no se publican.
+   **Importante:** con Netlify Free y el repositorio privado, solo se publican los commits de miembros del equipo de Netlify. Por eso este repositorio es público: no subas claves, contraseñas ni datos del gimnasio.
 3. Si el cambio incluye un archivo nuevo en `supabase\migrations\`, ejecutalo primero en el **SQL Editor** de Supabase (no se aplica solo).
 
 ### Backup de fotos (`backup:images`)

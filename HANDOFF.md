@@ -208,6 +208,7 @@ Los nombres `volt` y `volt-ink` son históricos (antes eran verde eléctrico). N
 
 **Publicado para pruebas (14/12/2026)**
 - **Sitio:** <https://kiosco-gym.netlify.app>. Es privado: Netlify pide la cuenta del equipo antes de mostrar el login de la app.
+- **Repositorio:** es **público**, porque Netlify Free bloquea los commits de quien no es miembro del equipo si es privado. No subas claves, contraseñas, ventas ni datos de empleados.
 - **Base:** proyecto `kiosco-gym` de Supabase, con las migraciones `0001` y `0002` aplicadas y el registro público desactivado.
 - **Región:** Netlify Free ejecuta el servidor en Ohio, y por eso la base está ahí: cada acción hace varias consultas seguidas. Si el servidor se muda a São Paulo, hay que mudar también la base, con un proyecto nuevo y migración de datos.
 - **Datos de prueba:** un usuario por rol, 17 productos del catálogo con precio, costo y stock **ficticios**, y tres empleados de prueba. Las contraseñas no están en el repositorio.
