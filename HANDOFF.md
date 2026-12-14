@@ -35,7 +35,7 @@ El requisito central es **cero fallas**: nunca stock negativo, nunca una venta d
 | Base de datos y auth | Supabase: Postgres con funciones SQL y RLS, Auth por email y contraseña, Storage para fotos |
 | Estado del carrito | Zustand con persistencia en `localStorage` |
 | Validación | Zod 4 |
-| Despliegue previsto | Vercel Pro + Supabase Pro, región São Paulo (ver `docs/DESPLIEGUE.md`) |
+| Despliegue | Netlify Free + Supabase Free, ambos en Ohio, `us-east-2` (ver `docs/DESPLIEGUE.md`) |
 | Celulares | PWA instalable, sin service worker |
 
 **Atención:** Next.js 16 cambia convenciones respecto de versiones anteriores. El control de acceso vive en `src/proxy.ts` (antes `middleware.ts`), y `cookies()`, `params` y `searchParams` son asíncronos. Ante la duda, consultá la documentación que viene en `node_modules/next/dist/docs/`.
@@ -46,7 +46,7 @@ El requisito central es **cero fallas**: nunca stock negativo, nunca una venta d
 Navegador (tablet / celular)
    │  Server Components leen datos · Client Components llaman server actions
    ▼
-Next.js (Vercel)
+Next.js (Netlify)
    ├─ src/proxy.ts ............ sesión y permisos por ruta
    ├─ src/actions/*.ts ........ server actions: validan con Zod, verifican rol, nunca lanzan
    └─ src/lib/supabase/* ...... clientes de Supabase (navegador, servidor, admin)
@@ -101,6 +101,7 @@ Funciones SQL principales: `create_product`, `adjust_stock`, `register_sale`, `o
 | `data/` | Catálogo inicial (`catalogo.csv`), revisión pendiente y fotos |
 | `scripts/` | Pruebas, creación de usuarios, carga del catálogo, fotos, backups e íconos |
 | `docs/DESPLIEGUE.md` | Guía paso a paso para publicar |
+| `netlify.toml` | Build de Netlify y adaptador de Next.js. Sin el adaptador, todas las rutas dan 404 |
 | `docs/sesiones/` | Documentos de arquitectura y prompts con los que se construyó la app |
 
 ## 6. Cómo correrla
@@ -131,7 +132,7 @@ El modo demostración vive en `/dev/demo`, funciona solo en desarrollo con `npm 
 2. **Las ventas, el stock y la caja solo cambian por funciones SQL.** No escribas directo en `sale_groups`, `sales`, `cash_sessions`, `stock_movements` ni `products.stock_quantity`.
 3. **El precio y el costo se leen de la base**, nunca del cliente.
 4. **El rol se lee de `app_metadata`** del JWT, nunca de `user_metadata`.
-5. **La clave secreta de Supabase no llega al navegador:** nada con `'use client'` ni con prefijo `NEXT_PUBLIC_` la usa. No se carga en Vercel; solo la usan los scripts locales.
+5. **La clave secreta de Supabase no llega al navegador:** nada con `'use client'` ni con prefijo `NEXT_PUBLIC_` la usa. No se carga en Netlify; solo la usan los scripts locales.
 6. **Nada se borra:** productos y empleados se archivan o desactivan.
 
 **Código**
@@ -205,11 +206,18 @@ Los nombres `volt` y `volt-ink` son históricos (antes eran verde eléctrico). N
 
 **Hecho:** toda la funcionalidad descrita, la marca, la PWA, la guía de despliegue y las pruebas (base de datos con Postgres real, lógica de UI y recorridos en el modo demostración).
 
+**Publicado para pruebas (14/12/2026)**
+- **Sitio:** <https://kiosco-gym.netlify.app>. Es privado: Netlify pide la cuenta del equipo antes de mostrar el login de la app.
+- **Base:** proyecto `kiosco-gym` de Supabase, con las migraciones `0001` y `0002` aplicadas y el registro público desactivado.
+- **Región:** Netlify Free ejecuta el servidor en Ohio, y por eso la base está ahí: cada acción hace varias consultas seguidas. Si el servidor se muda a São Paulo, hay que mudar también la base, con un proyecto nuevo y migración de datos.
+- **Datos de prueba:** un usuario por rol, 17 productos del catálogo con precio, costo y stock **ficticios**, y tres empleados de prueba. Las contraseñas no están en el repositorio.
+- **Comprobado contra Supabase real:** `create-users`, ingreso y rol de ambos usuarios, `seed:products` y carga de fotos desde el script.
+
 **Pendiente**
-- **Publicación:** todavía no hay proyecto Supabase ni despliegue en Vercel. Seguir `docs/DESPLIEGUE.md`.
-- **Sin probar contra Supabase real:** login, server actions con datos, subida de fotos, `create-users`, `seed:products` y `backup:images`.
+- **Antes de usarla en el gimnasio:** vaciar los datos de prueba, cargar los reales, cambiar las contraseñas, hacer público el sitio y resolver los backups (Supabase Free no los incluye y pausa el proyecto tras una semana sin actividad).
+- **Sin probar en el sitio publicado:** ingreso desde la pantalla de login, caja, ventas, venta al personal, subida de fotos desde la app y `backup:images`.
 - **Sin probar en dispositivos reales:** instalación en Android e iPhone, márgenes de pantalla completa y cámara.
-- **Catálogo incompleto:** solo 9 de 32 productos tienen tabla nutricional completa y 17 tienen foto. Faltan precios, costos y stock. Ver `data/CATALOGO-REVISION.md`; lo más rápido es fotografiar frente y rótulo de cada envase.
+- **Catálogo incompleto:** solo 9 de 32 productos tienen tabla nutricional completa y 17 tienen foto. Faltan precios, costos y stock reales. Ver `data/CATALOGO-REVISION.md`; lo más rápido es fotografiar frente y rótulo de cada envase.
 - **Marca:** colores y tipografías aproximados a partir del Instagram; falta el logo oficial.
 - **Dependencias:** `npm audit` reporta vulnerabilidades sin revisar.
 - **Fuera de alcance por ahora:** anulación de ventas, retiros de efectivo durante el turno, pagos divididos, integración con pasarelas de pago y modo sin conexión.

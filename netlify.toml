@@ -1,0 +1,8 @@
+# Configuración de despliegue en Netlify (ver docs/DESPLIEGUE.md).
+# Sin el adaptador, Netlify publica la carpeta .next sin servidor y todas las rutas dan 404.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

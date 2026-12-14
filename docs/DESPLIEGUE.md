@@ -6,23 +6,28 @@ Convenciones:
 - Los comandos van en PowerShell, **uno por línea**. En PowerShell se escribe `npm.cmd` (y no `npm`) porque la política de ejecución de scripts bloquea `npm`.
 - Lo que está entre `<` y `>` lo reemplazás vos. No escribas los signos `<` `>`.
 - **[puede haber cambiado]** marca nombres de pantallas o botones que no pudimos comprobar en la documentación oficial vigente al escribir esta guía (16/11/2026). Si la pantalla es distinta, buscá la opción equivalente.
+- Los precios y límites de la sección 1 se revisaron el 14/12/2026.
+- **La app ya está publicada para pruebas** en <https://kiosco-gym.netlify.app>, con esta misma configuración. Los pasos 2 a 5 sirven para entender cómo se armó o para publicar otra copia, por ejemplo para otro gimnasio.
 - Esta guía no incluye claves ni contraseñas. Las tuyas se generan en cada servicio y **no se comparten con nadie**.
 
 ---
 
 ## 1. Qué se va a contratar y cuánto cuesta
 
-| Servicio | Para qué | Plan | Costo mensual aprox. |
+| Servicio | Para qué | Plan | Costo mensual |
 |---|---|---|---|
-| Supabase | Base de datos, usuarios y fotos | Pro, región São Paulo | USD 25 |
-| Vercel | Publicar la app en internet | Pro, 1 asiento | USD 20 |
-| GitHub | Guardar el código (Vercel lo toma de ahí) | Gratis, repositorio privado | USD 0 |
-| **Total** | | | **unos USD 45 + impuestos** |
+| Supabase | Base de datos, usuarios y fotos | Free, región Ohio (`us-east-2`) | USD 0 |
+| Netlify | Publicar la app en internet | Free | USD 0 |
+| GitHub | Guardar el código (Netlify lo toma de ahí) | Gratis, repositorio privado | USD 0 |
+| **Total** | | | **USD 0** |
 
-- Precios tomados el 16/11/2026, sin impuestos; cambian seguido: miralos antes de contratar. El pago desde Argentina puede tener percepciones sobre consumos en dólares con tarjeta.
-- Supabase Pro incluye backups diarios guardados 7 días y no pausa el proyecto por inactividad. Vercel Hobby (gratis) no sirve: sus términos lo limitan a uso personal o no comercial.
-- Dominio propio: opcional, aparte (paso 8). Sin dominio, la app queda en una dirección `algo.vercel.app` con HTTPS.
-- Tenés que tener a mano: una tarjeta con la que pagar, un correo que revises, y un celular.
+- **Límites de Supabase Free:** 500 MB de base, 1 GB de fotos, **sin backups automáticos**, y el proyecto **se pausa tras una semana sin actividad**.
+- **Límites de Netlify Free:** 300 créditos por mes. El consumo se ve en el panel del equipo.
+- **Recomendado para uso real:** Supabase Pro (desde USD 25 por mes), que incluye backups diarios guardados 7 días. Netlify Pro cuesta USD 20 por mes y hoy no hace falta, salvo que el consumo supere el plan gratis.
+- Los precios no incluyen impuestos y cambian seguido: miralos antes de contratar. El pago desde Argentina puede tener percepciones sobre consumos en dólares con tarjeta.
+- **Por qué Ohio:** Netlify Free ejecuta el servidor ahí y cada acción de la app hace varias consultas seguidas a la base, así que conviene que estén juntos.
+- Dominio propio: opcional, aparte (paso 8). Sin dominio, la app queda en una dirección `algo.netlify.app` con HTTPS.
+- Tenés que tener a mano: un correo que revises y un celular. La tarjeta solo hace falta si pasás a un plan pago.
 
 ---
 
@@ -34,7 +39,7 @@ Convenciones:
 3. Creá un proyecto nuevo (botón **New project** [puede haber cambiado]). Completá:
    - Nombre: `one-kiosco`.
    - Contraseña de la base de datos: generala con el botón del formulario y guardala en tu gestor de contraseñas. No se usa en esta guía, pero no se puede ver después.
-   - Región: **South America (São Paulo)** (código `sa-east-1`). Importante: no se puede cambiar después.
+   - Región: **East US (Ohio)** (código `us-east-2`), la misma donde Netlify Free ejecuta la app. Importante: no se puede cambiar después.
 4. Esperá a que termine de crearse. **Debería verse** el panel del proyecto con el menú lateral.
 
 ### 2.2 Crear las tablas (dos archivos SQL, en este orden)
@@ -101,7 +106,9 @@ Para que solo entren los usuarios que creás vos:
    ```
 6. Comprobación: en Supabase, **Authentication > Users** debería listar los dos correos.
 
-### 2.7 Pasar a Pro y dejar el tope de gasto
+### 2.7 Antes del uso real: pasar Supabase a Pro
+Para las pruebas alcanza con Free. Con ventas reales conviene Pro, por los backups y para que el proyecto no se pause.
+
 1. Abrí la facturación de la organización: en el panel, tu organización y su página **Billing** (<https://supabase.com/dashboard/org/_/billing>). Elegí el plan **Pro** y cargá la tarjeta [los botones pueden haber cambiado].
 2. En esa misma página, sección **Cost Control**, dejá **Spend Cap** activado (viene activado por defecto). Así no se te cobra más que el plan.
    **Debería verse** el plan Pro y el Spend Cap activado.
@@ -111,7 +118,7 @@ Para que solo entren los usuarios que creás vos:
 
 ## 3. Código en GitHub
 
-Vercel no recibe el código desde tu computadora: lo toma de un repositorio de GitHub y publica cada vez que ese repositorio cambia.
+En esta guía, Netlify no recibe el código desde tu computadora: lo toma de un repositorio de GitHub y publica cada vez que ese repositorio cambia.
 
 1. Creá una cuenta en <https://github.com> (gratis) y confirmá el correo.
 2. Instalá Git para Windows desde <https://git-scm.com/download/win> (todas las opciones por defecto). Cerrá y volvé a abrir PowerShell:
@@ -141,29 +148,26 @@ Vercel no recibe el código desde tu computadora: lo toma de un repositorio de G
 
 ---
 
-## 4. Vercel: publicar la app
+## 4. Netlify: publicar la app
 
-1. Entrá a <https://vercel.com> y creá la cuenta con **Continue with GitHub** (así quedan conectados).
-2. Creá el proyecto: **Add New... > Project** [puede haber cambiado], elegí el repositorio `one-kiosco` en **Import Git Repository**. Si no aparece, permití el acceso de Vercel a ese repositorio cuando lo pida.
-3. Antes de desplegar, en **Environment Variables** cargá **solo estas dos** (clave y valor, en Production, Preview y Development):
+1. Entrá a <https://app.netlify.com> y creá la cuenta con **GitHub** (así quedan conectados).
+2. Creá el proyecto: **Add new project > Import an existing project** [puede haber cambiado], elegí GitHub y el repositorio. Si no aparece, permití el acceso de Netlify a ese repositorio cuando lo pida.
+3. No cambies la configuración de build: la define el archivo `netlify.toml` del proyecto (comando `npm run build`, carpeta `.next` y adaptador `@netlify/plugin-nextjs`). **No borres el adaptador:** sin él, la compilación termina bien pero todas las páginas dan "Page not found".
+4. Antes de desplegar, en las variables de entorno (**Environment variables**) cargá **solo estas dos**:
    - `NEXT_PUBLIC_SUPABASE_URL` = la Project URL de 2.3.
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = la publishable key de 2.3.
 
-   **No cargues `SUPABASE_SECRET_KEY` en Vercel.** La app publicada no la usa; solo la usan los comandos que corrés en tu computadora. Menos lugares con la clave, menos riesgo.
-   Vercel pide elegir tipo de variable (**Config** o **Secret**); para estas dos alcanza con Config.
-4. Apretá **Deploy**. **Debería verse** el progreso del build y al final "Congratulations" con una vista previa y una dirección `https://<nombre>.vercel.app`. Anotá esa dirección.
-5. Si cambiás una variable más adelante, el cambio solo vale para los despliegues nuevos: hay que volver a desplegar (**Deployments**, menú del último despliegue, **Redeploy**). Las variables `NEXT_PUBLIC_` se incorporan al compilar.
-6. Verificar la región: en el proyecto, **Settings > Functions > Function Regions**. **Debería verse** São Paulo (`gru1`). El archivo `vercel.json` del proyecto ya lo fija; si el panel muestra otra región, elegí São Paulo y volvé a desplegar.
-7. Pasar a Pro: en Vercel, **Settings > Billing** del equipo ("team") y elegí el plan Pro [los botones pueden haber cambiado]. Hacelo antes de usar la app con ventas reales.
-8. Control de gasto: en el equipo, **Settings > Billing > Spend Management > Add Budget**, alcance **Team**. Poné un monto en USD (por ejemplo, un poco más que el costo esperado) y activá **Pause production deployments**. Ojo: esa opción **detiene la app** al llegar al monto; dejala activada solo si preferís quedarte sin servicio antes que pagar de más. Sin ese interruptor el presupuesto solo avisa por mail. Los avisos llegan al 50 %, 75 % y 100 %.
-   **Debería verse** el presupuesto listado con su gasto actual. Solo los roles Owner o Billing del equipo ven esta pantalla.
+   **No cargues `SUPABASE_SECRET_KEY` en Netlify.** La app publicada no la usa; solo la usan los comandos que corrés en tu computadora. Menos lugares con la clave, menos riesgo.
+5. Desplegá. **Debería verse** el despliegue como "Published" y una dirección `https://<nombre>.netlify.app`. Anotala.
+6. Si cambiás una variable más adelante, hay que volver a desplegar desde **Deploys** [puede haber cambiado]. Las variables `NEXT_PUBLIC_` se incorporan al compilar.
+7. **Sitio privado o público:** si el sitio está privado, Netlify pide iniciar sesión con la cuenta del equipo antes de mostrar la app. Sirve para las pruebas. Para la tablet y los celulares del personal hay que hacerlo público con el botón **Make public** de la barra que aparece abajo en el sitio. La app sigue pidiendo su propio usuario y contraseña.
 
 ---
 
 ## 5. Volver a Supabase: dirección definitiva
 
 1. En Supabase, **Authentication > URL Configuration**.
-2. En **Site URL** pegá la dirección de Vercel del paso 4.4 (`https://<nombre>.vercel.app`, o tu dominio cuando lo conectes).
+2. En **Site URL** pegá la dirección de Netlify del paso 4.5 (`https://<nombre>.netlify.app`, o tu dominio cuando lo conectes).
 3. En **Redirect URLs** agregá esa misma dirección. Guardá.
    **Debería verse** la dirección guardada. Si más adelante cambiás de dirección (por ejemplo al conectar un dominio), repetí este paso.
 
@@ -211,9 +215,9 @@ Si tras instalar querés cambiar de usuario o cerrar sesión, usá el menú de u
 ## 8. Dominio propio (opcional)
 
 1. Comprá el dominio en un registrador de tu elección (el precio vigente de `.com` y el arancel de NIC Argentina para `.com.ar` no se pudieron verificar: consultalos).
-2. En Vercel: proyecto > **Settings > Domains** [puede haber cambiado] > agregá tu dominio, por ejemplo `kiosco.<tu-dominio>`.
-3. Vercel muestra qué registro DNS crear (normalmente un `CNAME` para un subdominio, o registros `A` para el dominio raíz). Cargalo en el panel DNS de tu registrador, tal cual lo indica Vercel.
-4. Esperá unos minutos (a veces horas). **Debería verse** el dominio con tilde verde y HTTPS automático.
+2. En Netlify: proyecto > **Domain management** [puede haber cambiado] > agregá tu dominio, por ejemplo `kiosco.<tu-dominio>`.
+3. Netlify muestra qué registro DNS crear (normalmente un `CNAME` para un subdominio, o registros `A` para el dominio raíz). Cargalo en el panel DNS de tu registrador, tal cual lo indica Netlify.
+4. Esperá unos minutos (a veces horas). **Debería verse** el dominio activo y con HTTPS.
 5. Repetí el **paso 5** con la dirección nueva. Los celulares con la app instalada con la dirección vieja conviene reinstalarlos.
 
 ---
@@ -228,11 +232,11 @@ Si tras instalar querés cambiar de usuario o cerrar sesión, usá el menú de u
    git commit -m "<qué cambiaste>"
    git push
    ```
-2. Vercel detecta el cambio y despliega solo. En **Deployments** debería verse un despliegue nuevo en "Ready" en 1 a 3 minutos. Si falla, el anterior sigue publicado.
+2. Netlify detecta el cambio en `main` y despliega solo. En **Deploys** debería verse un despliegue nuevo como "Published" en pocos minutos. Si falla, el anterior sigue publicado.
 3. Si el cambio incluye un archivo nuevo en `supabase\migrations\`, ejecutalo primero en el **SQL Editor** de Supabase (no se aplica solo).
 
 ### Backup de fotos (`backup:images`)
-Los backups de Supabase **no incluyen las fotos** del bucket `product-images`.
+Los backups de Supabase (solo en el plan Pro) **no incluyen las fotos** del bucket `product-images`.
 ```
 npm.cmd run backup:images
 ```
@@ -240,18 +244,19 @@ Descarga todas las fotos a `backups\imagenes-AAAA-MM-DD` dentro del proyecto (es
 **Debería verse** "Listo: N de N archivos guardados".
 
 ### Restaurar un backup de Supabase
-Lo hacés solo si se dañaron o se perdieron datos.
+**Solo con Supabase Pro:** el plan Free no tiene copias para restaurar. Lo hacés solo si se dañaron o se perdieron datos.
 1. **Database > Backups** (copias programadas "scheduled"). Elegí el backup anterior más cercano al momento del problema y confirmá la restauración [el nombre del botón puede haber cambiado].
 2. Durante la restauración el proyecto **no está disponible** y se pierde lo cargado después de esa copia: avisá en el mostrador y anotá las ventas a mano.
 3. Las contraseñas de roles personalizados de la base no se restauran; esta app no usa ninguno.
 4. Las **fotos no vuelven** con el backup. Si faltan, subilas de nuevo a **Storage > product-images** respetando las carpetas de la copia local [puede haber cambiado], o editá cada producto y cargá la foto otra vez.
 
 ### Qué mirar si algo falla
-- **Pantalla de error o "Falta la variable de entorno ...":** falta una variable en Vercel (**Settings > Environment Variables**). Cargala y redesplegá.
+- **Pantalla de error o "Falta la variable de entorno ...":** falta una variable en Netlify (**Environment variables**). Cargala y redesplegá.
 - **No se puede ingresar:** revisá en **Authentication > Users** que el usuario exista; volvé a correr `create-users` para restablecer la contraseña. Al cambiar un rol hay que cerrar sesión y volver a entrar.
-- **Aparece "503 DEPLOYMENT_PAUSED":** el control de gasto de Vercel pausó la app. Revisá **Spend Management**, subí el monto y reanudá el proyecto (se reanuda a mano).
-- **La app no carga datos:** mirá si Supabase está en pausa o con problemas (<https://status.supabase.com>) y **Settings > Usage**.
-- **Errores del servidor:** Vercel > proyecto > **Logs** [puede haber cambiado]; mirá los de los últimos minutos.
+- **"Page not found" de Netlify en todas las páginas:** falta el adaptador de Next.js. Revisá que `netlify.toml` esté en el repositorio con `@netlify/plugin-nextjs` y volvé a desplegar.
+- **Netlify pide iniciar sesión antes de mostrar la app:** el sitio está privado (ver 4.7).
+- **La app no carga datos:** mirá si Supabase está en pausa (en Free pasa tras una semana sin actividad; se reactiva desde su panel) o con problemas (<https://status.supabase.com>) y **Settings > Usage**.
+- **Errores del servidor:** Netlify > proyecto > **Logs & metrics > Functions** [puede haber cambiado]; mirá los de los últimos minutos.
 - **Se instaló pero se ve una versión vieja:** cerrá la app por completo y volvé a abrirla; la app no guarda copias de páginas.
 
 ---
@@ -270,7 +275,7 @@ Antes de cada `git push`, `git status` no debe listar `.env.local`.
 **Si una clave se filtra** (por ejemplo la subiste a GitHub o la mandaste por error):
 1. Entrá a Supabase > **Settings > API Keys**, generá una **secret key nueva** y **eliminá la anterior** [los botones pueden haber cambiado]. Con eso la filtrada deja de servir.
 2. Actualizá `SUPABASE_SECRET_KEY` en tu `.env.local`.
-3. Si también se filtró la publishable key o la URL, no es grave por sí sola, pero podés rotarla igual y actualizarla en Vercel (**Settings > Environment Variables**), y luego **Redeploy**.
+3. Si también se filtró la publishable key o la URL, no es grave por sí sola, pero podés rotarla igual y actualizarla en Netlify (**Environment variables**), y luego volver a desplegar.
 4. Cambiá las contraseñas de los usuarios (`npm.cmd run create-users` las actualiza) y la de la base de datos (**Database > Settings** [puede haber cambiado]).
 5. Si el archivo llegó a GitHub, borrarlo del repositorio **no alcanza**: ya hay que considerar la clave comprometida, por eso el paso 1 es obligatorio.
 6. Revisá en Supabase **Authentication > Users** y los historiales de la app por movimientos que no reconozcas.

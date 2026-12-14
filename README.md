@@ -25,7 +25,7 @@ siguen exigiendo sesión.
 
 ## Publicar en internet
 
-Guía paso a paso (Vercel + Supabase, para no desarrolladores): [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
+Guía paso a paso (Netlify + Supabase, para no desarrolladores): [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 
 ## Setup
 
