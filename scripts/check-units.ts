@@ -34,7 +34,7 @@ async function main() {
   assert(!v.adjustStockSchema.safeParse({ delta: 3, reason: 'initial' }).success)
   assert(v.adjustStockSchema.safeParse({ delta: -3, reason: 'adjustment', note: 'conteo' }).success)
   const id = crypto.randomUUID()
-  const R = { saleGroupId: id, saleType: 'regular', paymentMethod: 'qr' }
+  const R = { saleGroupId: id, saleType: 'regular', paymentMethod: 'transfer' }
   const it = [{ productId: id, quantity: 2 }]
   assert(v.registerSaleSchema.safeParse({ ...R, items: it }).success)
   assert(!v.registerSaleSchema.safeParse({ ...R, items: [] }).success)
@@ -49,7 +49,8 @@ async function main() {
   assert(!v.registerSaleSchema.safeParse({ ...S, paymentMethod: 'cash' }).success, 'staff no lleva medio de pago')
   assert(!v.registerSaleSchema.safeParse({ ...R, items: it, staffMemberId: id }).success, 'regular no lleva empleado')
   assert(!v.registerSaleSchema.safeParse({ saleGroupId: id, saleType: 'regular', items: it }).success, 'regular exige medio de pago')
-  assert(!v.registerSaleSchema.safeParse({ saleGroupId: id, paymentMethod: 'qr', items: it }).success, 'sin saleType')
+  for (const paymentMethod of ['qr', 'card']) assert(!v.registerSaleSchema.safeParse({ ...R, paymentMethod, items: it }).success, `ya no se cobra con ${paymentMethod}`)
+  assert(!v.registerSaleSchema.safeParse({ saleGroupId: id, paymentMethod: 'transfer', items: it }).success, 'sin saleType')
   assert(!v.registerSaleSchema.safeParse({ ...S, saleType: 'otro' }).success)
   assert(!v.registerSaleSchema.safeParse({ ...S, items: [{ productId: id, quantity: 1, costPrice: 1 }] }).success, 'no acepta costo del cliente')
   // empleados, liquidaciones y filtros

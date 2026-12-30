@@ -12,7 +12,7 @@ El requisito central es **cero fallas**: nunca stock negativo, nunca una venta d
 
 **Kiosco (`/kiosk`)**
 - **Caja:** sin caja abierta no se puede vender. Se abre con un monto inicial de efectivo y se cierra contando el efectivo; el sistema calcula el esperado y la diferencia, y emite un comprobante imprimible. Se elige qué empleado la abre y cuál la cierra (obligatorio si hay empleados activos); queda en el comprobante y en el historial con el nombre de ese momento. Después del comprobante se elige entre abrir el próximo turno o terminar por hoy (la caja queda cerrada y no se pide abrir otra).
-- **Venta:** grilla de productos por categoría con buscador, carrito lateral y cobro con un único medio de pago por venta (efectivo, QR, transferencia o tarjeta). En efectivo calcula el vuelto.
+- **Venta:** grilla de productos por categoría con buscador, carrito lateral y cobro con un único medio de pago por venta (efectivo o transferencia; QR y tarjeta quedan solo en el historial de ventas anteriores). En efectivo calcula el vuelto.
 - **Venta al personal:** modo aparte, marcado con una banda celeste fija. Se elige el empleado de una lista, se cobra a precio de costo y se anota a su cuenta. No entra dinero a la caja: el cierre lo muestra en una línea aparte. Después de cada venta al personal, el kiosco vuelve solo al modo normal.
 
 **Administración (`/admin`, solo rol admin)**

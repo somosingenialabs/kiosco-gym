@@ -6,7 +6,10 @@ import { z } from 'zod'
 import type { Category, PaymentMethod, ProductInput, SaleType, StockReason } from '@/types/domain'
 
 export const CATEGORIES = ['bars', 'drinks', 'supplements', 'other'] as const satisfies readonly Category[]
+/** Medios que existen en la base: se usan para leer el historial. */
 export const PAYMENT_METHODS = ['cash', 'qr', 'transfer', 'card'] as const satisfies readonly PaymentMethod[]
+/** Medios con los que se puede cobrar hoy. QR y tarjeta quedan solo en ventas anteriores. */
+export const CHECKOUT_METHODS = ['cash', 'transfer'] as const satisfies readonly PaymentMethod[]
 export const SALE_TYPES = ['regular', 'staff'] as const satisfies readonly SaleType[]
 export const STOCK_REASONS = ['initial', 'sale', 'restock', 'adjustment', 'loss'] as const satisfies readonly StockReason[]
 export const ADJUSTMENT_REASONS = ['restock', 'adjustment', 'loss'] as const
@@ -51,7 +54,7 @@ const optionalText = (label: string, max: number) =>
 export const uuidSchema = z.uuid('Identificador inválido.')
 
 export const categorySchema = z.enum(CATEGORIES, { error: 'Categoría inválida.' })
-export const paymentMethodSchema = z.enum(PAYMENT_METHODS, { error: 'Medio de pago inválido.' })
+export const paymentMethodSchema = z.enum(CHECKOUT_METHODS, { error: 'Medio de pago inválido.' })
 export const stockReasonSchema = z.enum(STOCK_REASONS, { error: 'Motivo inválido.' })
 
 const productShape = {

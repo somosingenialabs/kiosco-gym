@@ -1,5 +1,5 @@
 import type { CashSession, CashSummary } from '@/types/domain'
-import { PAYMENT_METHODS } from '@/lib/validation'
+import { CHECKOUT_METHODS, PAYMENT_METHODS } from '@/lib/validation'
 import { cn } from '@/lib/cn'
 import { formatCurrencyExact, formatInt, PAYMENT_LABELS } from '@/lib/format'
 
@@ -23,11 +23,13 @@ export function Row({ label, value, strong, className }: { label: string; value:
 
 /** Desglose de ventas por medio de pago + totales (cierre, comprobante y detalle de admin). */
 export function CashBreakdown({ summary, openingCash }: { summary: CashSummary; openingCash?: number }) {
+  // Los medios que ya no se cobran aparecen solo si esa caja los tuvo: el desglose siempre suma el total.
+  const methods = PAYMENT_METHODS.filter((m) => (CHECKOUT_METHODS as readonly string[]).includes(m) || (summary.totalsByMethod[m] ?? 0) !== 0)
   return (
     <div>
     <dl className="divide-y divide-line">
       <Row label="Cantidad de ventas" value={summary.salesCount} />
-      {PAYMENT_METHODS.map((m) => (
+      {methods.map((m) => (
         <Row key={m} label={PAYMENT_LABELS[m]} value={formatCurrencyExact(summary.totalsByMethod[m] ?? 0)} />
       ))}
       <Row label="Total vendido" value={formatCurrencyExact(summary.total)} strong />
