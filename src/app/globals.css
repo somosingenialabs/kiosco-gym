@@ -30,6 +30,11 @@
   --font-display: "Playfair Display Variable", "Didot", "Bodoni 72", Georgia, "Times New Roman", serif;
   --font-sans: "Montserrat Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
+  /* Los textos chicos tienen piso en px: siguen legibles con la escala compacta de PC (ver html). */
+  --text-xs: max(0.75rem, 11px);
+  --text-sm: max(0.875rem, 12px);
+  --text-xl: max(1.25rem, 18px); /* piso de la serif: nunca menos de 18 px */
+
   --radius-card: 1rem;
   --radius-ctl: 0.75rem; /* controles no píldora; botones, campos y pestañas usan rounded-full */
 
@@ -62,6 +67,17 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/*
+ * Escala compacta para PC. Todo el diseño está en rem, así que achicar la raíz reduce la interfaz entera sin
+ * cambiar proporciones. Solo con mouse: en tablet y celular se mantienen los 16 px y los controles de 44 px.
+ */
+@media screen and (hover: hover) and (pointer: fine) {
+  html { font-size: 81.25%; } /* 13 px */
+}
+@media screen and (hover: hover) and (pointer: fine) and (min-width: 110rem) {
+  html { font-size: 90.625%; } /* 14,5 px en monitores anchos */
+}
+
 body {
   /* Grano muy sutil hecho con un SVG embebido (sin recursos remotos); se repite en mosaico de 200 px. */
   background-color: var(--color-ink);
@@ -82,6 +98,24 @@ body {
 @layer base {
   input, select, textarea { font-size: max(16px, 1rem); }
   button { touch-action: manipulation; }
+  @media (hover: hover) and (pointer: fine) {
+    input, select, textarea { font-size: max(14px, 1rem); }
+  }
+}
+
+/* Barra de desplazamiento siempre visible, con los colores de la marca */
+.scroll-visible::-webkit-scrollbar { width: 12px; }
+.scroll-visible::-webkit-scrollbar-track { background: var(--color-panel-2); border-radius: 999px; }
+.scroll-visible::-webkit-scrollbar-thumb { background: var(--color-edge); border: 3px solid var(--color-panel-2); border-radius: 999px; }
+.scroll-visible::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-visible { scrollbar-color: var(--color-edge) var(--color-panel-2); }
+}
+
+/* El "+" de cada tarjeta aparece al pasar el mouse o con el teclado; en pantallas táctiles está siempre */
+@media (hover: hover) and (pointer: fine) {
+  .card-info { opacity: 0; transition: opacity 120ms; }
+  .card-shell:hover .card-info, .card-shell:has(:focus-visible) .card-info { opacity: 1; }
 }
 
 /* Dialogos nativos */

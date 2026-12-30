@@ -15,7 +15,7 @@ export function AdminShell({ children, forcePath, demo }: { children: ReactNode;
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <BrandSignature compact />
-            <span className="rounded-full border border-line px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-muted">Admin</span>
+            <span className="rounded-full border border-line px-2.5 py-1 text-[max(0.7rem,10px)] font-semibold uppercase tracking-[0.2em] text-muted">Admin</span>
           </div>
           <Link href={demo ? '#' : '/kiosk'} className={`${btn} bg-panel-3 hover:bg-line xl:hidden`}>
             Volver al kiosco

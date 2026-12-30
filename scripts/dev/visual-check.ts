@@ -201,7 +201,7 @@ async function flujos() {
       await dlg.getByRole('radio', { name: 'QR' }).click()
       await dlg.getByRole('button', { name: /^Cobrar/ }).click()
       await dlg.getByText(/No pudimos conectar/).waitFor()
-      await dlg.getByRole('button', { name: 'Reintentar cobro' }).click()
+      await dlg.getByRole('button', { name: 'Reintentar', exact: true }).click()
       await dlg.getByText('Venta registrada').waitFor()
       const s = await callsOf(page, 'registerSale')
       assert.equal(s.length, 2)
@@ -288,7 +288,7 @@ async function flujos() {
     })
 
     await check('7. sin caja abierta no se llega a la grilla ni a Cobrar; se abre con el teclado numérico', async () => {
-      await page.getByRole('button', { name: 'Volver a abrir caja' }).click()
+      await page.getByRole('button', { name: 'Abrir próximo turno' }).click()
       await page.getByRole('heading', { name: 'Abrir caja' }).waitFor()
       assert.equal(await page.getByRole('button', { name: /^Agregar/ }).count(), 0)
       assert.equal(await page.getByRole('button', { name: 'Cobrar', exact: true }).count(), 0)

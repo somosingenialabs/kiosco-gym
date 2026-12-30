@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { formatCurrency } from '@/lib/format'
 import { Button } from '@/components/ui/Button'
@@ -9,13 +9,39 @@ import { LockIcon } from '@/components/ui/icons'
 import { Notice } from '@/components/ui/Notice'
 import { Numpad } from '@/components/ui/Numpad'
 import type { KioskActions } from './actions'
+import { CashTopBar } from './CashTopBar'
 
-export function OpenCashScreen({ actions, cartCount, notice }: { actions: Pick<KioskActions, 'openCashSession'>; cartCount: number; notice?: string | null }) {
+const MAX_DIGITS = 9
+
+type Props = {
+  actions: Pick<KioskActions, 'openCashSession'>
+  cartCount: number
+  notice?: string | null
+  userMenu?: ReactNode
+  /** Efectivo contado en el cierre recién hecho: se ofrece como monto inicial. */
+  lastCounted?: number | null
+  onOpened?: () => void
+}
+
+export function OpenCashScreen({ actions, cartCount, notice, userMenu, lastCounted = null, onOpened }: Props) {
   const router = useRouter()
   const [digits, setDigits] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const amount = Number(digits || '0')
+  // La apertura se carga en pesos enteros.
+  const suggestion = lastCounted === null ? 0 : Math.floor(lastCounted)
+
+  // En PC el monto también se escribe con el teclado.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (busy || e.ctrlKey || e.metaKey || e.altKey) return
+      if (/^\d$/.test(e.key)) setDigits((v) => (v === '0' ? e.key : v + e.key).slice(0, MAX_DIGITS))
+      else if (e.key === 'Backspace') setDigits((v) => v.slice(0, -1))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [busy])
 
   async function open() {
     if (busy) return
@@ -28,11 +54,14 @@ export function OpenCashScreen({ actions, cartCount, notice }: { actions: Pick<K
       // Otra persona ya abrió la caja: refrescar para entrar a la grilla
       if (res.error.code === 'CASH_SESSION_ALREADY_OPEN') router.refresh()
     }
+    else onOpened?.()
     // En éxito el servidor revalida /kiosk y esta pantalla se reemplaza por la grilla.
   }
 
   return (
-    <main className="relative isolate mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-5 overflow-hidden px-5 py-8">
+    <div className="flex min-h-[calc(100dvh-var(--demo-bar,0px))] flex-col">
+    <CashTopBar userMenu={userMenu} />
+    <main className="relative isolate mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 overflow-hidden px-5 py-5">
       <Monogram className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[34rem]" />
       <div className="flex items-center gap-3">
         <span className="grid size-12 place-items-center rounded-full bg-panel-3 text-volt">
@@ -52,7 +81,16 @@ export function OpenCashScreen({ actions, cartCount, notice }: { actions: Pick<K
         <p className="tnum my-2 font-display text-7xl font-bold leading-none text-volt" aria-live="polite" data-testid="opening-amount">
           {formatCurrency(amount)}
         </p>
-        <Numpad value={digits} onChange={setDigits} />
+        {suggestion > 0 ? (
+          <button
+            type="button"
+            onClick={() => setDigits(String(suggestion))}
+            className="mb-3 min-h-touch w-full rounded-full border border-line px-4 text-sm font-semibold text-fg transition hover:border-volt"
+          >
+            Usar lo contado al cerrar: {formatCurrency(suggestion)}
+          </button>
+        ) : null}
+        <Numpad value={digits} onChange={setDigits} maxLength={MAX_DIGITS} />
       </div>
 
       {error ? <Notice tone="error">{error}</Notice> : null}
@@ -61,5 +99,6 @@ export function OpenCashScreen({ actions, cartCount, notice }: { actions: Pick<K
         Abrir caja con {formatCurrency(amount)}
       </Button>
     </main>
+    </div>
   )
 }

@@ -76,7 +76,7 @@ export function Dialog({ open, onClose, title, children, footer, variant = 'cent
           {bare ? (
             <div className="flex min-h-0 flex-1 flex-col">{children}</div>
           ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+            <div className="scroll-visible min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
           )}
           {footer ? <footer className="border-t border-line bg-panel-2/60 px-5 py-3.5">{footer}</footer> : null}
         </div>

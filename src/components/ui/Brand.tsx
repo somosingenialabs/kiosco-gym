@@ -17,7 +17,7 @@ export function BrandSignature({ className, section, compact }: { className?: st
   return (
     <div className={cn('inline-flex flex-col items-start leading-none', className)}>
       <span className={cn('font-display font-bold tracking-[0.04em] text-fg', compact ? 'text-xl' : 'text-3xl')}>ONE</span>
-      <span className={cn('font-semibold uppercase text-muted', compact ? 'mt-0.5 text-[0.625rem] tracking-[0.26em]' : 'mt-1 text-[0.65rem] tracking-[0.32em]')}>Wellness Club</span>
+      <span className={cn('whitespace-nowrap font-semibold uppercase text-muted', compact ? 'mt-0.5 text-[max(0.625rem,9px)] tracking-[0.26em]' : 'mt-1 text-[max(0.65rem,9px)] tracking-[0.32em]')}>Wellness Club</span>
       {compact ? null : <span aria-hidden="true" className="mt-1.5 h-px w-8 bg-muted" />}
       {section ? <span className="sr-only">{section}</span> : null}
     </div>

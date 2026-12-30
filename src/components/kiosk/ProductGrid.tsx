@@ -6,6 +6,7 @@ import { Monogram } from '@/components/ui/Brand'
 import { SearchIcon } from '@/components/ui/icons'
 import { CategoryTabs, type CategoryFilter } from './CategoryTabs'
 import { ProductCard } from './ProductCard'
+import { ProductInfoDialog } from './ProductInfoDialog'
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
@@ -22,6 +23,8 @@ export function ProductGrid({
 }) {
   const [category, setCategory] = useState<CategoryFilter>('all')
   const [query, setQuery] = useState('')
+  const [infoId, setInfoId] = useState<string | null>(null)
+  const info = products.find((p) => p.id === infoId) ?? null
 
   const counts = useMemo(() => {
     const c: Record<CategoryFilter, number> = { all: products.length, bars: 0, drinks: 0, supplements: 0, other: 0 }
@@ -53,7 +56,7 @@ export function ProductGrid({
         </div>
       </div>
 
-      <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-4">
+      <div className="scroll-visible -mx-1 min-h-0 flex-1 overflow-y-auto pb-4 pl-1 pr-3">
         {products.length === 0 ? (
           <Empty title="No hay productos activos" text="Cargá productos desde Admin → Inventario para empezar a vender." />
         ) : visible.length === 0 ? (
@@ -62,12 +65,23 @@ export function ProductGrid({
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(10.25rem,1fr))] gap-3 md:grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))]">
             {visible.map((p, i) => (
               <li key={p.id} className="flex">
-                <ProductCard product={p} inCart={quantities[p.id] ?? 0} onAdd={() => onAdd(p)} priorityImage={i < 4} staffMode={staffMode} />
+                <ProductCard product={p} inCart={quantities[p.id] ?? 0} onAdd={() => onAdd(p)} onInfo={() => setInfoId(p.id)} priorityImage={i < 4} staffMode={staffMode} />
               </li>
             ))}
           </ul>
         )}
       </div>
+
+      <ProductInfoDialog
+        product={info}
+        staffMode={staffMode}
+        canAdd={info !== null && (quantities[info.id] ?? 0) < info.stockQuantity && !(staffMode && info.costPrice === null)}
+        onAdd={() => {
+          if (info) onAdd(info)
+          setInfoId(null)
+        }}
+        onClose={() => setInfoId(null)}
+      />
     </div>
   )
 }

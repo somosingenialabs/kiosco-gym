@@ -1,30 +1,50 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { formatCurrencyExact, formatDateTime } from '@/lib/format'
 import { Button } from '@/components/ui/Button'
 import { BrandSignature, Monogram } from '@/components/ui/Brand'
 import { CheckIcon, PrintIcon } from '@/components/ui/icons'
+import { CashTopBar } from './CashTopBar'
 import { CashBreakdown, DifferenceValue, Row, type CloseResult } from './CashBreakdown'
 
 /**
  * Comprobante del cierre. Tiene versión imprimible: con @media print solo se imprime `.print-area`
  * (ver globals.css), en una hoja A4.
  */
-export function CashReceipt({ result, onDone }: { result: CloseResult; onDone: () => void }) {
+export function CashReceipt({ result, userMenu, onNextShift, onFinish }: { result: CloseResult; userMenu?: ReactNode; onNextShift: () => void; onFinish: () => void }) {
   const { session, summary } = result
   const diff = session.difference ?? (session.countedCash ?? 0) - (session.expectedCash ?? summary.expectedCash)
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 px-5 py-6">
-      <div className="no-print flex items-center gap-3">
+    <div>
+    <CashTopBar userMenu={userMenu} />
+    <main className="mx-auto grid w-full max-w-5xl items-start gap-5 px-5 py-6 md:grid-cols-[minmax(0,1fr)_19rem]">
+      <aside className="no-print flex flex-col gap-4 md:sticky md:top-6 md:order-2">
+      <div className="flex items-center gap-3">
         <span className="grid size-12 place-items-center rounded-full bg-volt text-volt-ink">
           <CheckIcon className="size-7" strokeWidth={3.5} />
         </span>
         <div>
-          <h1 className="font-display text-4xl font-bold uppercase leading-none">Caja cerrada</h1>
+          <h1 className="font-display text-3xl font-bold uppercase leading-none">Caja cerrada</h1>
           <p className="text-sm text-muted">El cierre quedó registrado.</p>
         </div>
       </div>
+      <p className="rounded-card border border-line bg-panel p-4">
+        <span className="mb-1 block text-sm text-muted">Diferencia</span>
+        <span className="font-display text-2xl"><DifferenceValue difference={diff} /></span>
+      </p>
+      <Button variant="primary" size="lg" onClick={onNextShift}>
+        Abrir próximo turno
+      </Button>
+      <Button size="lg" onClick={onFinish}>
+        Terminar por hoy
+      </Button>
+      <Button variant="ghost" onClick={() => window.print()}>
+        <PrintIcon className="size-5" />
+        Imprimir
+      </Button>
+      </aside>
 
       <article aria-label="Comprobante de cierre de caja" className="print-area relative isolate overflow-hidden rounded-card border border-line bg-panel p-5 text-fg">
         <Monogram className="-right-6 -top-10 text-[22rem]" />
@@ -51,16 +71,7 @@ export function CashReceipt({ result, onDone }: { result: CloseResult; onDone: (
           <p className="border-t border-black pt-1">Aclaración</p>
         </footer>
       </article>
-
-      <div className="no-print flex flex-wrap gap-3">
-        <Button size="lg" onClick={() => window.print()}>
-          <PrintIcon className="size-5" />
-          Imprimir comprobante
-        </Button>
-        <Button variant="primary" size="lg" className="flex-1" onClick={onDone}>
-          Volver a abrir caja
-        </Button>
-      </div>
     </main>
+    </div>
   )
 }
