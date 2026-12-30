@@ -11,7 +11,7 @@ El requisito central es **cero fallas**: nunca stock negativo, nunca una venta d
 ## 2. Qué hace
 
 **Kiosco (`/kiosk`)**
-- **Caja:** sin caja abierta no se puede vender. Se abre con un monto inicial de efectivo y se cierra contando el efectivo; el sistema calcula el esperado y la diferencia, y emite un comprobante imprimible.
+- **Caja:** sin caja abierta no se puede vender. Se abre con un monto inicial de efectivo y se cierra contando el efectivo; el sistema calcula el esperado y la diferencia, y emite un comprobante imprimible. Después del comprobante se elige entre abrir el próximo turno o terminar por hoy (la caja queda cerrada y no se pide abrir otra).
 - **Venta:** grilla de productos por categoría con buscador, carrito lateral y cobro con un único medio de pago por venta (efectivo, QR, transferencia o tarjeta). En efectivo calcula el vuelto.
 - **Venta al personal:** modo aparte, marcado con una banda celeste fija. Se elige el empleado de una lista, se cobra a precio de costo y se anota a su cuenta. No entra dinero a la caja: el cierre lo muestra en una línea aparte. Después de cada venta al personal, el kiosco vuelve solo al modo normal.
 
@@ -184,6 +184,7 @@ Los nombres `volt` y `volt-ink` son históricos (antes eran verde eléctrico). N
 **Legibilidad (el kiosco se usa de pie y con apuro)**
 - Contraste AA como mínimo.
 - Controles táctiles de 44 px como mínimo (token `touch`).
+- Escala: todo va en `rem`. Con mouse la raíz baja a 13 px (14,5 px desde 1760 px de ancho) para que entre más en PC; en pantallas táctiles queda en 16 px. Se ajusta solo en `html`, en `globals.css`.
 - Precio y total son lo más grande de la pantalla.
 - Foco visible y respeto de `prefers-reduced-motion`.
 

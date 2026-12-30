@@ -14,6 +14,7 @@ import { CashReceipt } from './CashReceipt'
 import type { CloseResult } from './CashBreakdown'
 import { CartPanel } from './CartPanel'
 import { CheckoutDialog } from './CheckoutDialog'
+import { ClosedCashScreen } from './ClosedCashScreen'
 import { CloseCashScreen } from './CloseCashScreen'
 import { KioskHeader } from './KioskHeader'
 import { OpenCashScreen } from './OpenCashScreen'
@@ -36,7 +37,9 @@ export function KioskApp({ products, cashSession, userMenu, actions = realKioskA
   const items = useCartStore((s) => s.items)
 
   const [screen, setScreen] = useState<'pos' | 'close'>('pos')
-  const [receipt, setReceipt] = useState<CloseResult | null>(null)
+  /** Último cierre hecho en esta pantalla y en qué paso quedó: comprobante, kiosco cerrado o apertura. */
+  const [lastClose, setLastClose] = useState<CloseResult | null>(null)
+  const [afterClose, setAfterClose] = useState<'receipt' | 'closed' | 'open'>('open')
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [warnClose, setWarnClose] = useState(false)
   const [issues, setIssues] = useState<Record<string, string>>({})
@@ -125,6 +128,7 @@ export function KioskApp({ products, cashSession, userMenu, actions = realKioskA
       return
     }
     if (o.kind === 'no_cash_session') {
+      setLastClose(null)
       setNoCashNotice('La caja se cerró desde otro dispositivo. El carrito se conservó: abrí una caja nueva para cobrarlo.')
       router.refresh()
       return
@@ -153,21 +157,41 @@ export function KioskApp({ products, cashSession, userMenu, actions = realKioskA
     else setScreen('close')
   }
 
-  if (receipt) {
+  // Cada paso de la caja reemplaza la pantalla entera: arranca desde arriba.
+  const step = lastClose ? afterClose : screen
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [step])
+
+  function leaveReceipt(next: 'closed' | 'open') {
+    setAfterClose(next)
+    setScreen('pos')
+    router.refresh()
+  }
+
+  if (lastClose && afterClose === 'receipt') {
+    return <CashReceipt result={lastClose} userMenu={userMenu} onNextShift={() => leaveReceipt('open')} onFinish={() => leaveReceipt('closed')} />
+  }
+
+  // Hasta que llega el refresco, la sesión recién cerrada puede seguir en las props: no volver al mostrador con ella.
+  if (!cashSession || cashSession.id === lastClose?.session.id) {
+    if (lastClose && afterClose === 'closed') {
+      return <ClosedCashScreen result={lastClose} userMenu={userMenu} onOpen={() => setAfterClose('open')} />
+    }
     return (
-      <CashReceipt
-        result={receipt}
-        onDone={() => {
-          setReceipt(null)
-          setScreen('pos')
-          router.refresh()
+      <OpenCashScreen
+        actions={actions}
+        cartCount={hydrated ? count : 0}
+        notice={noCashNotice}
+        userMenu={userMenu}
+        lastCounted={lastClose?.session.countedCash ?? null}
+        onOpened={() => {
+          setLastClose(null)
+          setAfterClose('open')
+          setNoCashNotice(null)
         }}
       />
     )
-  }
-
-  if (!cashSession) {
-    return <OpenCashScreen actions={actions} cartCount={hydrated ? count : 0} notice={noCashNotice} />
   }
 
   if (screen === 'close') {
@@ -182,7 +206,8 @@ export function KioskApp({ products, cashSession, userMenu, actions = realKioskA
           setIssues({})
           setNotices([])
           setNoCashNotice(null)
-          setReceipt(r)
+          setLastClose(r)
+          setAfterClose('receipt')
         }}
       />
     )

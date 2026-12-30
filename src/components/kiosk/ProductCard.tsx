@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn'
 import { LOW_STOCK_THRESHOLD } from '@/lib/cart-logic'
 import { formatCurrency } from '@/lib/format'
 import { Badge } from '@/components/ui/Badge'
+import { PlusIcon } from '@/components/ui/icons'
 import { ProductImage } from '@/components/ui/ProductImage'
 import { NutritionBadges } from './NutritionBadges'
 
@@ -19,12 +20,15 @@ export function ProductCard({
   product,
   inCart = 0,
   onAdd,
+  onInfo,
   priorityImage,
   staffMode = false,
 }: {
   product: CardProduct
   inCart?: number
   onAdd?: () => void
+  /** Abre la ficha nutricional: suma el "+" sobre la foto. */
+  onInfo?: () => void
   priorityImage?: boolean
   /** Venta al personal: muestra el costo; sin costo cargado la tarjeta queda deshabilitada. */
   staffMode?: boolean
@@ -102,7 +106,7 @@ export function ProductCard({
 
   if (!onAdd) return <div className={shell}>{body}</div>
 
-  return (
+  const addButton = (
     <button
       type="button"
       onClick={onAdd}
@@ -121,5 +125,27 @@ export function ProductCard({
     >
       {body}
     </button>
+  )
+
+  if (!onInfo) return addButton
+
+  // El "+" es hermano de la tarjeta (un botón no puede contener otro) y se ubica sobre la foto.
+  return (
+    <div className="card-shell relative flex w-full">
+      {addButton}
+      <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[5/4]">
+        <button
+          type="button"
+          onClick={onInfo}
+          aria-label={`Ver información nutricional de ${product.name}`}
+          title="Información nutricional"
+          className={cn('card-info group/info pointer-events-auto absolute right-0 grid size-touch place-items-center rounded-full', (maxed || (noCost && !soldOut)) ? 'bottom-6' : 'bottom-0')}
+        >
+          <span className="grid size-7 place-items-center rounded-full border border-line bg-ink/85 text-fg shadow-lg transition group-hover/info:bg-volt group-hover/info:text-volt-ink">
+            <PlusIcon className="size-4" />
+          </span>
+        </button>
+      </div>
+    </div>
   )
 }

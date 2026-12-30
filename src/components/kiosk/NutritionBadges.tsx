@@ -29,7 +29,7 @@ export function NutritionBadges({ calories, protein, carbs, fats, servingSize, c
           <li
             className={cn(
               'flex items-baseline gap-1 rounded-lg bg-volt font-display font-bold leading-none text-volt-ink',
-              compact ? 'px-2 py-1 text-lg' : 'px-2.5 py-1.5 text-2xl',
+              compact ? 'px-2 py-1 text-[max(1.125rem,18px)]' : 'px-2.5 py-1.5 text-2xl',
             )}
           >
             <span>{formatNumber(protein)} g</span>
