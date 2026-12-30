@@ -1,0 +1,98 @@
+# CI: lint, tipos, tests, build y tests de la base en cada pull request y en main.
+# No usa secretos ni toca el proyecto real de Supabase.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Una corrida nueva del mismo pull request o rama cancela la anterior.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  verificar:
+    name: Lint, tipos y tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Cada chequeo corre aunque falle otro, para ver todos los errores juntos.
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Tipos
+        if: ${{ !cancelled() }}
+        run: npm run typecheck
+      - name: Validación, errores y mappers
+        if: ${{ !cancelled() }}
+        run: npm run test:units
+      - name: Lógica de la interfaz
+        if: ${{ !cancelled() }}
+        run: npm run test:ui
+
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # Valores de relleno: el build los exige, pero no se conecta.
+      NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321"
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_relleno_ci"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+
+  base:
+    name: Base de datos (migraciones y concurrencia)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          # Base descartable: run.sh entra sin contraseña como kiosk_owner.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:db

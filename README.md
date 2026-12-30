@@ -80,9 +80,14 @@ El catálogo real (32 productos) está en `data/catalogo.csv`; `data/CATALOGO-RE
 ## Pruebas
 
 ```bash
+npm run lint && npm run typecheck
+npm run test:ui             # carrito, cobro, vuelto, formularios
 npm run test:units          # validación, mapeo de errores, mappers, rutas de Storage
 PGHOST=/tmp PGPORT=5432 PGUSER=<superusuario> npm run test:db
 ```
+
+En cada pull request y en `main`, GitHub Actions (`.github/workflows/ci.yml`) corre lint, tipos, `test:units`,
+`test:ui`, el build y `test:db` contra un Postgres descartable. No usa claves ni toca el proyecto real de Supabase.
 
 `test:db` crea una base `gymkiosk_test`, simula lo mínimo de Supabase (`supabase/tests/00_mock_supabase.sql`),
 aplica la migración real y ejecuta `supabase/tests/verify.ts` (los 10 puntos de verificación, con concurrencia

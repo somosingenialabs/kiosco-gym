@@ -11,6 +11,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
     "test:units": "tsx scripts/check-units.ts",
     "test:db": "bash supabase/tests/run.sh",
     "create-users": "tsx --env-file=.env.local scripts/create-users.ts",
