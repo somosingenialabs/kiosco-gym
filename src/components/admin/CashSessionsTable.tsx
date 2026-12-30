@@ -64,9 +64,13 @@ export function CashSessionsTable({
             return (
               <Fragment key={s.id}>
                 <tr className={cn(nonZero && 'bg-danger/5', open && 'bg-panel-2')}>
-                  <td className="tnum whitespace-nowrap px-4 py-3">{formatDateTime(s.openedAt)}</td>
+                  <td className="tnum whitespace-nowrap px-4 py-3">
+                    {formatDateTime(s.openedAt)}
+                    <span className="block text-xs text-muted">{s.openedByName ?? 'Sin registrar'}</span>
+                  </td>
                   <td className="tnum whitespace-nowrap px-4 py-3">
                     {s.closedAt ? formatDateTime(s.closedAt) : <Badge tone="volt">Abierta</Badge>}
+                    {s.closedAt ? <span className="block text-xs text-muted">{s.closedByName ?? 'Sin registrar'}</span> : null}
                   </td>
                   <td className="tnum px-4 py-3 text-right font-semibold">{summary ? formatCurrencyExact(summary.total) : '—'}</td>
                   <td className="tnum px-4 py-3 text-right">{expected !== null ? formatCurrencyExact(expected) : '—'}</td>

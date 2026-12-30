@@ -82,6 +82,10 @@ export type Database = {
           counted_cash: number | null
           difference: number | null
           notes: string | null
+          opened_by_staff_id: string | null
+          opened_by_name: string | null
+          closed_by_staff_id: string | null
+          closed_by_name: string | null
         }
         Insert: {
           id?: string
@@ -95,6 +99,10 @@ export type Database = {
           counted_cash?: number | null
           difference?: number | null
           notes?: string | null
+          opened_by_staff_id?: string | null
+          opened_by_name?: string | null
+          closed_by_staff_id?: string | null
+          closed_by_name?: string | null
         }
         Update: {
           id?: string
@@ -108,6 +116,10 @@ export type Database = {
           counted_cash?: number | null
           difference?: number | null
           notes?: string | null
+          opened_by_staff_id?: string | null
+          opened_by_name?: string | null
+          closed_by_staff_id?: string | null
+          closed_by_name?: string | null
         }
         Relationships: []
       }
@@ -341,11 +353,11 @@ export type Database = {
         Returns: Json
       }
       open_cash_session: {
-        Args: { p_opening_cash: number }
+        Args: { p_opening_cash: number; p_staff_member_id?: string | null }
         Returns: Database['public']['Tables']['cash_sessions']['Row']
       }
       close_cash_session: {
-        Args: { p_counted_cash: number; p_notes?: string | null }
+        Args: { p_counted_cash: number; p_notes?: string | null; p_staff_member_id?: string | null }
         Returns: Json
       }
       cash_session_summary: {

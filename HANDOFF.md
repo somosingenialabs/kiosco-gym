@@ -11,7 +11,7 @@ El requisito central es **cero fallas**: nunca stock negativo, nunca una venta d
 ## 2. Qué hace
 
 **Kiosco (`/kiosk`)**
-- **Caja:** sin caja abierta no se puede vender. Se abre con un monto inicial de efectivo y se cierra contando el efectivo; el sistema calcula el esperado y la diferencia, y emite un comprobante imprimible. Después del comprobante se elige entre abrir el próximo turno o terminar por hoy (la caja queda cerrada y no se pide abrir otra).
+- **Caja:** sin caja abierta no se puede vender. Se abre con un monto inicial de efectivo y se cierra contando el efectivo; el sistema calcula el esperado y la diferencia, y emite un comprobante imprimible. Se elige qué empleado la abre y cuál la cierra (obligatorio si hay empleados activos); queda en el comprobante y en el historial con el nombre de ese momento. Después del comprobante se elige entre abrir el próximo turno o terminar por hoy (la caja queda cerrada y no se pide abrir otra).
 - **Venta:** grilla de productos por categoría con buscador, carrito lateral y cobro con un único medio de pago por venta (efectivo, QR, transferencia o tarjeta). En efectivo calcula el vuelto.
 - **Venta al personal:** modo aparte, marcado con una banda celeste fija. Se elige el empleado de una lista, se cobra a precio de costo y se anota a su cuenta. No entra dinero a la caja: el cierre lo muestra en una línea aparte. Después de cada venta al personal, el kiosco vuelve solo al modo normal.
 
@@ -82,7 +82,7 @@ Funciones SQL principales: `create_product`, `adjust_stock`, `register_sale`, `o
 
 | Ruta | Qué hay |
 |---|---|
-| `supabase/migrations/` | `0001_init.sql` (base) y `0002_staff_sales.sql` (venta al personal). Se aplican en orden |
+| `supabase/migrations/` | `0001_init.sql` (base), `0002_staff_sales.sql` (venta al personal) y `0003_cash_staff.sql` (empleado que abre y cierra la caja). Se aplican en orden |
 | `supabase/tests/` | Pruebas contra un Postgres real, incluidas pruebas de concurrencia |
 | `src/types/domain.ts` | **Contrato** de tipos entre backend y frontend |
 | `src/lib/validation.ts` | Esquemas Zod compartidos |
@@ -128,7 +128,7 @@ El modo demostración vive en `/dev/demo`, funciona solo en desarrollo con `npm 
 ## 7. Reglas que no se rompen
 
 **Datos y seguridad**
-1. **No edites migraciones ya aplicadas.** Todo cambio de base va en una migración nueva (`0003_...sql`), aplicable sobre datos existentes.
+1. **No edites migraciones ya aplicadas.** Todo cambio de base va en una migración nueva (`0004_...sql`), aplicable sobre datos existentes.
 2. **Las ventas, el stock y la caja solo cambian por funciones SQL.** No escribas directo en `sale_groups`, `sales`, `cash_sessions`, `stock_movements` ni `products.stock_quantity`.
 3. **El precio y el costo se leen de la base**, nunca del cliente.
 4. **El rol se lee de `app_metadata`** del JWT, nunca de `user_metadata`.
@@ -210,7 +210,7 @@ Los nombres `volt` y `volt-ink` son históricos (antes eran verde eléctrico). N
 **Publicado para pruebas (14/12/2026)**
 - **Sitio:** <https://kiosco-gym.netlify.app>. Es privado: Netlify pide la cuenta del equipo antes de mostrar el login de la app.
 - **Repositorio:** es **público**, porque Netlify Free bloquea los commits de quien no es miembro del equipo si es privado. No subas claves, contraseñas, ventas ni datos de empleados.
-- **Base:** proyecto `kiosco-gym` de Supabase, con las migraciones `0001` y `0002` aplicadas y el registro público desactivado.
+- **Base:** proyecto `kiosco-gym` de Supabase, con las migraciones `0001` y `0002` aplicadas (la `0003` se aplica antes de publicar la versión que registra el empleado de la caja) y el registro público desactivado.
 - **Región:** Netlify Free ejecuta el servidor en Ohio, y por eso la base está ahí: cada acción hace varias consultas seguidas. Si el servidor se muda a São Paulo, hay que mudar también la base, con un proyecto nuevo y migración de datos.
 - **Datos de prueba:** un usuario por rol, 17 productos del catálogo con precio, costo y stock **ficticios**, y tres empleados de prueba. Las contraseñas no están en el repositorio.
 - **Comprobado contra Supabase real:** `create-users`, ingreso y rol de ambos usuarios, `seed:products` y carga de fotos desde el script.

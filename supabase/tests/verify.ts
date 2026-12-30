@@ -857,6 +857,50 @@ async function main() {
   })
 
   // ---------------------------------------------------------------- personal 7
+  await test('C1. Empleado que abre y cierra la caja: se guarda con su nombre del momento', async () => {
+    await closeOpenIfAny()
+    const ana = await mkStaff('Ana Caja')
+    const beto = await mkStaff('Beto Caja')
+    const baja = await mkStaff('Inactivo Caja', false)
+    const open = (who: Who, id: string | null) => q(who, 'select * from public.open_cash_session(p_opening_cash => 100, p_staff_member_id => $1)', [id])
+    const close = (who: Who, id: string | null) => q(who, 'select public.close_cash_session(p_counted_cash => 100, p_notes => null, p_staff_member_id => $1) as r', [id])
+
+    for (const id of [baja, randomUUID()]) {
+      const r = await open(KIOSK_A, id)
+      assert(!r.ok && r.err.code === 'STAFF_NOT_FOUND', JSON.stringify(r))
+    }
+    assert.equal((await owner("select 1 from public.cash_sessions where status = 'open'")).length, 0, 'un rechazo no abre la caja')
+
+    const o = await open(KIOSK_A, ana)
+    assert(o.ok, JSON.stringify(o))
+    assert.equal(o.rows[0].opened_by_staff_id, ana)
+    assert.equal(o.rows[0].opened_by_name, 'Ana Caja')
+    assert.equal(o.rows[0].closed_by_name, null)
+
+    const bad = await close(KIOSK_A, baja)
+    assert(!bad.ok && bad.err.code === 'STAFF_NOT_FOUND', JSON.stringify(bad))
+    assert.equal((await owner("select 1 from public.cash_sessions where status = 'open'")).length, 1, 'un rechazo no cierra la caja')
+
+    const c = await close(KIOSK_B, beto)
+    assert(c.ok, JSON.stringify(c))
+    const s = c.rows[0].r.session
+    assert.deepEqual([s.opened_by_name, s.closed_by_staff_id, s.closed_by_name], ['Ana Caja', beto, 'Beto Caja'])
+
+    // Renombrar o desactivar después no cambia el historial
+    assert((await q(ADMIN, "update public.staff_members set full_name = 'Otra', is_active = false where id = $1", [ana])).ok)
+    const h = await q(ADMIN, 'select opened_by_name from public.cash_sessions where id = $1', [s.id])
+    assert(h.ok && h.rows[0].opened_by_name === 'Ana Caja')
+
+    // Sin empleado (versión anterior de la app): sigue funcionando
+    const old = await openCash(KIOSK_A, 100)
+    assert(old.ok && old.rows[0].opened_by_name === null)
+    assert((await closeCash(KIOSK_A, 100)).ok)
+
+    for (const who of [NOROLE, ANON, SERVICE]) assert(!(await open(who, beto)).ok, 'sin permiso para abrir')
+    const helper = await q(KIOSK_A, 'select app_private.active_staff_name($1)', [beto])
+    assert(!helper.ok, 'el helper es privado')
+  })
+
   await test('P7. Idempotencia de la venta al personal con el mismo sale_group_id (secuencial y concurrente)', async () => {
     await closeOpenIfAny()
     assert((await openCash(KIOSK_A, 0)).ok)

@@ -68,6 +68,8 @@ async function main() {
   assert(!v.staffSettlementsFilterSchema.safeParse({ from: 'ayer' }).success)
   assert(v.closeCashSchema.safeParse({ countedCash: 0 }).success)
   assert(!v.openCashSchema.safeParse({ openingCash: -5 }).success)
+  assert(v.openCashSchema.safeParse({ openingCash: 5, staffMemberId: id }).success)
+  assert(!v.closeCashSchema.safeParse({ countedCash: 5, staffMemberId: 'x' }).success)
   assert(v.dateRangeSchema.safeParse({ from: '2026-01-01T00:00:00Z', to: '2026-02-01T00:00:00-03:00' }).success)
   assert(!v.dateRangeSchema.safeParse({ from: 'ayer' }).success)
 
@@ -99,8 +101,9 @@ async function main() {
   const sum = m.mapCashSummary({ sales_count: 2, totals_by_method: { cash: 10, qr: 0, transfer: '5.50', card: 0 }, total: 15.5, expected_cash: 1010, staff_sales_count: 3, staff_total: '420.75' })
   assert.deepEqual(sum, { salesCount: 2, totalsByMethod: { cash: 10, qr: 0, transfer: 5.5, card: 0 }, total: 15.5, expectedCash: 1010, staffSalesCount: 3, staffTotal: 420.75 })
   assert.throws(() => m.mapCashSummary({ nope: 1 }))
-  const close = m.mapCloseResult({ session: { id, status: 'closed', opened_at: '2026-11-15T10:00:00+00:00', opening_cash: 100, closed_at: '2026-11-15T12:00:00+00:00', expected_cash: 110, counted_cash: 100, difference: -10, notes: null, opened_by: id, closed_by: id }, summary: { sales_count: 0, totals_by_method: { cash: 0, qr: 0, transfer: 0, card: 0 }, total: 0, expected_cash: 100, staff_sales_count: 0, staff_total: 0 } })
+  const close = m.mapCloseResult({ session: { id, status: 'closed', opened_at: '2026-11-15T10:00:00+00:00', opening_cash: 100, closed_at: '2026-11-15T12:00:00+00:00', expected_cash: 110, counted_cash: 100, difference: -10, notes: null, opened_by: id, closed_by: id, opened_by_name: 'Ana', closed_by_name: null }, summary: { sales_count: 0, totals_by_method: { cash: 0, qr: 0, transfer: 0, card: 0 }, total: 0, expected_cash: 100, staff_sales_count: 0, staff_total: 0 } })
   assert.equal(close.session.difference, -10)
+  assert.deepEqual([close.session.openedByName, close.session.closedByName], ['Ana', null])
   // ventas: línea regular y línea al personal
   const grp = (g: { sale_type: string; payment_method: string | null; staff_member_id: string | null; staff_members: { full_name: string } | null }) => ({ id, sale_group_id: id, product_id: id, quantity: 1, unit_price: '8.50', total_price: '8.50', sold_at: '2026-11-15T22:05:40+00:00', products: { name: 'A' }, sale_groups: g })
   const reg = m.mapSaleLine(grp({ sale_type: 'regular', payment_method: 'qr', staff_member_id: null, staff_members: null }))
