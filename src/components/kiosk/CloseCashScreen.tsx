@@ -10,16 +10,19 @@ import { Notice } from '@/components/ui/Notice'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { TextAreaField, TextField } from '@/components/ui/Field'
 import type { KioskActions } from './actions'
+import { CashStaffField, useCashStaff } from './CashStaffField'
 import { CashBreakdown, DIFF_TONE_CLASS, differenceInfo, type CloseResult } from './CashBreakdown'
 
 export function CloseCashScreen({
   actions,
   openedAt,
+  openedByName,
   onCancel,
   onClosed,
 }: {
-  actions: Pick<KioskActions, 'getCashSummary' | 'closeCashSession'>
+  actions: Pick<KioskActions, 'getCashSummary' | 'closeCashSession' | 'getStaffMembers'>
   openedAt: string
+  openedByName: string | null
   onCancel: () => void
   onClosed: (r: CloseResult) => void
 }) {
@@ -28,6 +31,9 @@ export function CloseCashScreen({
   const [attempt, setAttempt] = useState(0)
   const [counted, setCounted] = useState('')
   const [notes, setNotes] = useState('')
+  const staff = useCashStaff(actions)
+  const [staffId, setStaffId] = useState('')
+  const [staffError, setStaffError] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -51,11 +57,16 @@ export function CloseCashScreen({
   const difference = summary && countedValid ? Math.round((countedValue - summary.expectedCash) * 100) / 100 : null
   const info = difference === null ? null : differenceInfo(difference)
 
+  function askConfirm() {
+    if (staff?.length && !staffId) return setStaffError('Elegí quién cierra la caja.')
+    setConfirming(true)
+  }
+
   async function close() {
     if (!countedValid || busy) return
     setBusy(true)
     setError(null)
-    const res = await actions.closeCashSession({ countedCash: countedValue, ...(notes.trim() ? { notes: notes.trim() } : {}) })
+    const res = await actions.closeCashSession({ countedCash: countedValue, ...(notes.trim() ? { notes: notes.trim() } : {}), ...(staffId ? { staffMemberId: staffId } : {}) })
     setBusy(false)
     setConfirming(false)
     if (res.ok) onClosed(res.data)
@@ -67,7 +78,7 @@ export function CloseCashScreen({
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-4xl font-bold uppercase leading-none">Cerrar caja</h1>
-          <p className="text-sm text-muted">Abierta desde las {formatTime(openedAt)}</p>
+          <p className="text-sm text-muted">Abierta desde las {formatTime(openedAt)}{openedByName ? ` por ${openedByName}` : ''}</p>
         </div>
         <Button onClick={onCancel} disabled={busy}>
           Volver al kiosco
@@ -94,6 +105,7 @@ export function CloseCashScreen({
         </section>
 
         <section aria-label="Conteo de efectivo" className="space-y-4 rounded-card border border-line bg-panel p-4">
+          <CashStaffField label="Quién cierra la caja" staff={staff} value={staffId} onChange={(id) => { setStaffId(id); setStaffError(null) }} error={staffError} />
           <TextField
             label="Efectivo contado"
             inputMode="decimal"
@@ -124,7 +136,7 @@ export function CloseCashScreen({
 
       {error ? <Notice tone="error">{error}</Notice> : null}
 
-      <Button variant="primary" size="xl" disabled={!summary || !countedValid} onClick={() => setConfirming(true)} className="text-base! font-semibold uppercase tracking-[0.16em]">
+      <Button variant="primary" size="xl" disabled={!summary || !countedValid || staff === null} onClick={askConfirm} className="text-base! font-semibold uppercase tracking-[0.16em]">
         Cerrar caja
       </Button>
 

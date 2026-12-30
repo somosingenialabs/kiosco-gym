@@ -197,6 +197,7 @@ export function KioskApp({ products, cashSession, userMenu, actions = realKioskA
   if (screen === 'close') {
     return (
       <CloseCashScreen
+        openedByName={cashSession.openedByName}
         actions={actions}
         openedAt={cashSession.openedAt}
         onCancel={() => setScreen('pos')}

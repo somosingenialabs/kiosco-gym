@@ -10,4 +10,5 @@ psql -v ON_ERROR_STOP=1 -q -d postgres -c "create database $DB"
 psql -v ON_ERROR_STOP=1 -q -d $DB -v DBNAME=$DB -f supabase/tests/00_mock_supabase.sql
 psql -v ON_ERROR_STOP=1 -q -U kiosk_owner -d $DB -f supabase/migrations/0001_init.sql
 psql -v ON_ERROR_STOP=1 -q -U kiosk_owner -d $DB -f supabase/migrations/0002_staff_sales.sql
+psql -v ON_ERROR_STOP=1 -q -U kiosk_owner -d $DB -f supabase/migrations/0003_cash_staff.sql
 PGUSER=kiosk_owner PGDATABASE=$DB npx tsx supabase/tests/verify.ts

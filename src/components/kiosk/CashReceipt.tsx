@@ -54,7 +54,9 @@ export function CashReceipt({ result, userMenu, onNextShift, onFinish }: { resul
         </header>
         <dl className="divide-y divide-line">
           <Row label="Apertura" value={formatDateTime(session.openedAt)} />
+          <Row label="Abrió" value={session.openedByName ?? 'Sin registrar'} />
           <Row label="Cierre" value={session.closedAt ? formatDateTime(session.closedAt) : '—'} />
+          <Row label="Cerró" value={session.closedByName ?? 'Sin registrar'} />
           <Row label="Efectivo inicial" value={formatCurrencyExact(session.openingCash)} />
         </dl>
         <div className="mt-3 border-t border-line pt-2">

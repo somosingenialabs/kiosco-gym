@@ -26,7 +26,7 @@ type StaffMemberRow = Database['public']['Tables']['staff_members']['Row']
 export const PRODUCT_COLUMNS =
   'id, name, description, category, price, cost_price, stock_quantity, image_url, serving_size, calories, protein, carbs, fats, is_active, created_at'
 export const CASH_SESSION_COLUMNS =
-  'id, status, opened_at, opening_cash, closed_at, expected_cash, counted_cash, difference, notes'
+  'id, status, opened_at, opening_cash, closed_at, expected_cash, counted_cash, difference, notes, opened_by_name, closed_by_name'
 
 const num = (v: number | string): number => (typeof v === 'number' ? v : Number(v))
 const numOrNull = (v: number | string | null): number | null => (v === null ? null : num(v))
@@ -58,7 +58,7 @@ export function mapProduct(row: Pick<ProductRow, 'id' | 'name' | 'description' |
 
 type CashSessionLike = Pick<
   CashSessionRow,
-  'id' | 'status' | 'opened_at' | 'opening_cash' | 'closed_at' | 'expected_cash' | 'counted_cash' | 'difference' | 'notes'
+  'id' | 'status' | 'opened_at' | 'opening_cash' | 'closed_at' | 'expected_cash' | 'counted_cash' | 'difference' | 'notes' | 'opened_by_name' | 'closed_by_name'
 >
 
 export function mapCashSession(row: CashSessionLike): CashSession {
@@ -72,6 +72,8 @@ export function mapCashSession(row: CashSessionLike): CashSession {
     countedCash: numOrNull(row.counted_cash),
     difference: numOrNull(row.difference),
     notes: row.notes,
+    openedByName: row.opened_by_name,
+    closedByName: row.closed_by_name,
   }
 }
 
@@ -89,6 +91,8 @@ const cashSessionJson = z.object({
   counted_cash: n.nullable(),
   difference: n.nullable(),
   notes: z.string().nullable(),
+  opened_by_name: z.string().nullable(),
+  closed_by_name: z.string().nullable(),
 })
 
 const summaryJson = z.object({

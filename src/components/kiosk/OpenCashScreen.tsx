@@ -9,12 +9,13 @@ import { LockIcon } from '@/components/ui/icons'
 import { Notice } from '@/components/ui/Notice'
 import { Numpad } from '@/components/ui/Numpad'
 import type { KioskActions } from './actions'
+import { CashStaffField, useCashStaff } from './CashStaffField'
 import { CashTopBar } from './CashTopBar'
 
 const MAX_DIGITS = 9
 
 type Props = {
-  actions: Pick<KioskActions, 'openCashSession'>
+  actions: Pick<KioskActions, 'openCashSession' | 'getStaffMembers'>
   cartCount: number
   notice?: string | null
   userMenu?: ReactNode
@@ -28,6 +29,9 @@ export function OpenCashScreen({ actions, cartCount, notice, userMenu, lastCount
   const [digits, setDigits] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const staff = useCashStaff(actions)
+  const [staffId, setStaffId] = useState('')
+  const [staffError, setStaffError] = useState<string | null>(null)
   const amount = Number(digits || '0')
   // La apertura se carga en pesos enteros.
   const suggestion = lastCounted === null ? 0 : Math.floor(lastCounted)
@@ -35,7 +39,7 @@ export function OpenCashScreen({ actions, cartCount, notice, userMenu, lastCount
   // En PC el monto también se escribe con el teclado.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (busy || e.ctrlKey || e.metaKey || e.altKey) return
+      if (busy || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLSelectElement) return
       if (/^\d$/.test(e.key)) setDigits((v) => (v === '0' ? e.key : v + e.key).slice(0, MAX_DIGITS))
       else if (e.key === 'Backspace') setDigits((v) => v.slice(0, -1))
     }
@@ -45,9 +49,10 @@ export function OpenCashScreen({ actions, cartCount, notice, userMenu, lastCount
 
   async function open() {
     if (busy) return
+    if (staff?.length && !staffId) return setStaffError('Elegí quién abre la caja.')
     setBusy(true)
     setError(null)
-    const res = await actions.openCashSession({ openingCash: amount })
+    const res = await actions.openCashSession({ openingCash: amount, ...(staffId ? { staffMemberId: staffId } : {}) })
     if (!res.ok) {
       setError(res.error.message)
       setBusy(false)
@@ -76,6 +81,8 @@ export function OpenCashScreen({ actions, cartCount, notice, userMenu, lastCount
       {notice ? <Notice tone="warn">{notice}</Notice> : null}
       {cartCount > 0 ? <Notice tone="info">El carrito con {cartCount} {cartCount === 1 ? 'unidad' : 'unidades'} sigue guardado. Abrí la caja para cobrarlo.</Notice> : null}
 
+      <CashStaffField label="Quién abre la caja" staff={staff} value={staffId} onChange={(id) => { setStaffId(id); setStaffError(null) }} error={staffError} />
+
       <div className="rounded-card border border-line bg-panel p-4">
         <p className="text-sm font-semibold uppercase tracking-wider text-muted">Efectivo inicial en caja</p>
         <p className="tnum my-2 font-display text-7xl font-bold leading-none text-volt" aria-live="polite" data-testid="opening-amount">
@@ -95,7 +102,7 @@ export function OpenCashScreen({ actions, cartCount, notice, userMenu, lastCount
 
       {error ? <Notice tone="error">{error}</Notice> : null}
 
-      <Button variant="primary" size="xl" loading={busy} onClick={open} className="text-base! font-semibold uppercase tracking-[0.16em]">
+      <Button variant="primary" size="xl" loading={busy} disabled={staff === null} onClick={open} className="text-base! font-semibold uppercase tracking-[0.16em]">
         Abrir caja con {formatCurrency(amount)}
       </Button>
     </main>

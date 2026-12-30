@@ -87,6 +87,14 @@ export function DemoHarness({ initialView, initialCash }: { initialView: View; i
   const log = (name: string, input: unknown) => api.current.calls.push({ name, input: structuredClone(input) })
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+  // Igual que la base: empleado obligatorio si hay activos, y tiene que estar activo.
+  const cashStaff = (id: string | undefined, missing: string) => {
+    const active = server.current.staff.filter((m) => m.isActive)
+    if (!id) return active.length ? fail('VALIDATION', missing) : { ok: true as const, name: null }
+    const m = active.find((x) => x.id === id)
+    return m ? { ok: true as const, name: m.fullName } : fail('STAFF_NOT_FOUND', 'El empleado no existe o está inactivo.')
+  }
+
   // Resumen de la caja abierta: ventas comunes de ejemplo + consumos al personal registrados desde su apertura.
   const summaryNow = (): CashSummary => {
     const since = server.current.cash?.openedAt ?? ''
@@ -154,7 +162,9 @@ export function DemoHarness({ initialView, initialCash }: { initialView: View; i
         await sleep(200)
         const p = openCashSchema.safeParse(input)
         if (!p.success) return fail('VALIDATION', p.error.issues[0].message)
-        server.current.cash = { ...DEMO_CASH, id: crypto.randomUUID(), openedAt: new Date().toISOString(), openingCash: p.data.openingCash }
+        const who = cashStaff(p.data.staffMemberId, 'Elegí quién abre la caja.')
+        if (!who.ok) return who
+        server.current.cash = { ...DEMO_CASH, openedByName: who.name, id: crypto.randomUUID(), openedAt: new Date().toISOString(), openingCash: p.data.openingCash }
         publish()
         return { ok: true, data: server.current.cash }
       },
@@ -171,9 +181,11 @@ export function DemoHarness({ initialView, initialCash }: { initialView: View; i
         await sleep(250)
         const p = closeCashSchema.safeParse(input)
         if (!p.success) return fail('VALIDATION', p.error.issues[0].message)
+        const who = cashStaff(p.data.staffMemberId, 'Elegí quién cierra la caja.')
+        if (!who.ok) return who
         const open = server.current.cash!
         const summary: CashSummary = summaryNow()
-        const session: CashSession = { ...open, status: 'closed', closedAt: new Date().toISOString(), expectedCash: summary.expectedCash, countedCash: p.data.countedCash, difference: Math.round((p.data.countedCash - summary.expectedCash) * 100) / 100, notes: p.data.notes ?? null }
+        const session: CashSession = { ...open, status: 'closed', closedAt: new Date().toISOString(), expectedCash: summary.expectedCash, countedCash: p.data.countedCash, difference: Math.round((p.data.countedCash - summary.expectedCash) * 100) / 100, notes: p.data.notes ?? null, closedByName: who.name }
         server.current.cash = null
         publish()
         return { ok: true, data: { session, summary } }

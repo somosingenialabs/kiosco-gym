@@ -42,12 +42,12 @@ Convenciones:
    - Región: **East US (Ohio)** (código `us-east-2`), la misma donde Netlify Free ejecuta la app. Importante: no se puede cambiar después.
 4. Esperá a que termine de crearse. **Debería verse** el panel del proyecto con el menú lateral.
 
-### 2.2 Crear las tablas (dos archivos SQL, en este orden)
+### 2.2 Crear las tablas (tres archivos SQL, en este orden)
 1. En el menú lateral abrí **SQL Editor**.
 2. Abrí el archivo `supabase\migrations\0001_init.sql` del proyecto con el Bloc de notas, seleccioná todo (Ctrl+A), copiá (Ctrl+C).
 3. En el SQL Editor abrí una consulta nueva ("New query" [puede haber cambiado]), pegá (Ctrl+V) y apretá **Run**.
    **Debería verse** un mensaje de éxito ("Success. No rows returned" o similar). Si aparece un error en rojo, no sigas: copiá el mensaje y consultalo antes de continuar.
-4. Repetí con `supabase\migrations\0002_staff_sales.sql` (**siempre después** del 0001), en una consulta nueva.
+4. Repetí con `supabase\migrations\0002_staff_sales.sql` (**siempre después** del 0001) y después con `supabase\migrations\0003_cash_staff.sql`, cada uno en una consulta nueva.
    **Debería verse** otra vez el mensaje de éxito.
 5. Comprobación: en el menú lateral, **Table Editor** debería listar las tablas `products`, `cash_sessions`, `sale_groups`, `sales`, `stock_movements` y las de personal.
 

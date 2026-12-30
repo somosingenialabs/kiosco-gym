@@ -82,6 +82,9 @@ export type CashSession = {
   countedCash: number | null
   difference: number | null
   notes: string | null
+  // Empleado que abrió y que cerró, con el nombre de ese momento; null = sin registrar
+  openedByName: string | null
+  closedByName: string | null
 }
 
 export type StockMovement = {

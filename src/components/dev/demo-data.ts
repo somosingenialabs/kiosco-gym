@@ -47,6 +47,8 @@ export const DEMO_CASH: CashSession = {
   countedCash: null,
   difference: null,
   notes: null,
+  openedByName: 'Marcos Peralta',
+  closedByName: null,
 }
 
 export const DEMO_SUMMARY: CashSummary = {
@@ -100,9 +102,9 @@ export const DEMO_SETTLEMENTS: StaffSettlement[] = [
 
 export const DEMO_CASH_SESSIONS: CashSession[] = [
   DEMO_CASH,
-  { id: '10000000-0000-4000-8000-000000000002', status: 'closed', openedAt: '2026-11-14T11:00:00Z', openingCash: 10000, closedAt: '2026-11-14T23:05:00Z', expectedCash: 53200, countedCash: 52700, difference: -500, notes: 'Faltó un vuelto' },
-  { id: '10000000-0000-4000-8000-000000000003', status: 'closed', openedAt: '2026-11-13T11:00:00Z', openingCash: 10000, closedAt: '2026-11-13T23:01:00Z', expectedCash: 47800, countedCash: 47800, difference: 0, notes: null },
-  { id: '10000000-0000-4000-8000-000000000004', status: 'closed', openedAt: '2026-11-12T11:00:00Z', openingCash: 8000, closedAt: '2026-11-12T22:58:00Z', expectedCash: 39100, countedCash: 39400, difference: 300, notes: null },
+  { id: '10000000-0000-4000-8000-000000000002', status: 'closed', openedAt: '2026-11-14T11:00:00Z', openingCash: 10000, closedAt: '2026-11-14T23:05:00Z', expectedCash: 53200, countedCash: 52700, difference: -500, notes: 'Faltó un vuelto', openedByName: 'Lucía Fernández', closedByName: 'Darío Gómez' },
+  { id: '10000000-0000-4000-8000-000000000003', status: 'closed', openedAt: '2026-11-13T11:00:00Z', openingCash: 10000, closedAt: '2026-11-13T23:01:00Z', expectedCash: 47800, countedCash: 47800, difference: 0, notes: null, openedByName: 'Marcos Peralta', closedByName: 'Marcos Peralta' },
+  { id: '10000000-0000-4000-8000-000000000004', status: 'closed', openedAt: '2026-11-12T11:00:00Z', openingCash: 8000, closedAt: '2026-11-12T22:58:00Z', expectedCash: 39100, countedCash: 39400, difference: 300, notes: null, openedByName: null, closedByName: null },
 ]
 
 export const DEMO_SUMMARIES: Record<string, CashSummary> = {

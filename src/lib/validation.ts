@@ -151,11 +151,15 @@ export const registerSaleSchema = z.discriminatedUnion(
   { error: 'Tipo de venta inválido.' },
 )
 
-export const openCashSchema = z.strictObject({ openingCash: money('El monto inicial') })
+export const openCashSchema = z.strictObject({
+  openingCash: money('El monto inicial'),
+  staffMemberId: uuidSchema.optional(),
+})
 
 export const closeCashSchema = z.strictObject({
   countedCash: money('El efectivo contado'),
   notes: z.string().trim().max(1000, 'Las notas admiten hasta 1000 caracteres.').optional(),
+  staffMemberId: uuidSchema.optional(),
 })
 
 const isoDate = z.iso.datetime({ offset: true, error: 'Fecha inválida (usá formato ISO 8601).' })
