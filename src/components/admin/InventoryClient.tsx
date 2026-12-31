@@ -41,9 +41,11 @@ export function InventoryClient({ products, actions = realInventoryActions }: { 
 
   const visible = useMemo(() => {
     const q = norm(query.trim())
-    return products.filter(
+    const matches = products.filter(
       (p) => (showArchived || p.isActive) && (!onlyNoCost || p.costPrice === null) && (category === 'all' || p.category === category) && (q === '' || norm(p.name).includes(q)),
     )
+    // Lo que hay que reponer primero, arriba; con igual stock, por nombre
+    return matches.sort((a, b) => a.stockQuantity - b.stockQuantity || a.name.localeCompare(b.name, 'es'))
   }, [products, query, category, showArchived, onlyNoCost])
 
   const archivedCount = products.filter((p) => !p.isActive).length
@@ -136,7 +138,7 @@ export function InventoryClient({ products, actions = realInventoryActions }: { 
                 <th scope="col" className="px-3 py-3 text-right">Precio</th>
                 <th scope="col" className="px-3 py-3 text-right">Costo</th>
                 <th scope="col" className="px-3 py-3 text-right">Margen</th>
-                <th scope="col" className="px-3 py-3">Stock</th>
+                <th scope="col" aria-sort="ascending" title="Ordenado por stock, de menor a mayor" className="px-3 py-3 text-fg">Stock <span aria-hidden="true">↑</span></th>
                 <th scope="col" className="px-3 py-3">Estado</th>
                 <th scope="col" className="px-3 py-3 text-right">Acciones</th>
               </tr>
