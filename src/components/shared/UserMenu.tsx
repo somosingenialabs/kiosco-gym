@@ -6,7 +6,7 @@ import { GridIcon, LogoutIcon } from '@/components/ui/icons'
 /** Acceso discreto a Admin (solo rol admin) y cierre de sesión. Componente de servidor sin datos propios. */
 export function UserMenu({ role }: { role: AppRole | null }) {
   const item =
-    'inline-flex min-h-touch items-center gap-2 rounded-full px-3 text-sm font-semibold text-muted transition hover:bg-panel-2 hover:text-fg active:scale-95'
+    'inline-flex min-h-touch min-w-touch items-center justify-center gap-2 rounded-full px-3 max-sm:px-0 text-sm font-semibold text-muted transition hover:bg-panel-2 hover:text-fg active:scale-95'
   return (
     <div className="flex items-center gap-1">
       {role === 'admin' ? (

@@ -108,6 +108,11 @@ body {
 .scroll-visible::-webkit-scrollbar-track { background: var(--color-panel-2); border-radius: 999px; }
 .scroll-visible::-webkit-scrollbar-thumb { background: var(--color-edge); border: 3px solid var(--color-panel-2); border-radius: 999px; }
 .scroll-visible::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+@media (pointer: coarse) {
+  /* En el celular no se arrastra la barra: más fina para no quitarles ancho a los productos */
+  .scroll-visible::-webkit-scrollbar { width: 6px; }
+  .scroll-visible::-webkit-scrollbar-thumb { border-width: 1px; }
+}
 @supports not selector(::-webkit-scrollbar) {
   .scroll-visible { scrollbar-color: var(--color-edge) var(--color-panel-2); }
 }

@@ -56,13 +56,13 @@ export function ProductGrid({
         </div>
       </div>
 
-      <div className="scroll-visible -mx-1 min-h-0 flex-1 overflow-y-auto pb-4 pl-1 pr-3">
+      <div className="scroll-visible -mx-1 min-h-0 flex-1 overflow-y-auto pb-4 pl-1 pr-3 max-sm:pr-1.5">
         {products.length === 0 ? (
           <Empty title="No hay productos activos" text="Cargá productos desde Admin → Inventario para empezar a vender." />
         ) : visible.length === 0 ? (
           <Empty title="Sin resultados" text="Probá con otra categoría o borrá la búsqueda." />
         ) : (
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(10.25rem,1fr))] gap-3 md:grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))]">
+          <ul className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(10.25rem,1fr))] gap-3 md:grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))]">
             {visible.map((p, i) => (
               <li key={p.id} className="flex">
                 <ProductCard product={p} inCart={quantities[p.id] ?? 0} onAdd={() => onAdd(p)} onInfo={() => setInfoId(p.id)} priorityImage={i < 4} staffMode={staffMode} />
