@@ -15,7 +15,7 @@ export function KioskSkeleton() {
               <Skeleton key={i} className="h-11 w-28 rounded-full" />
             ))}
           </div>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(10.25rem,1fr))] gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(10.25rem,1fr))] gap-3">
             {Array.from({ length: 8 }, (_, i) => (
               <Skeleton key={i} className="h-72 rounded-card" />
             ))}

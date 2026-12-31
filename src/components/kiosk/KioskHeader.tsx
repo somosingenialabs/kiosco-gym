@@ -33,7 +33,7 @@ export function KioskHeader({ openedAt, onCloseCash, userMenu, mode, onChooseSta
             type="button"
             aria-pressed={mode === 'regular'}
             onClick={onBackToSale}
-            className={cn('min-h-11 rounded-full px-4 text-sm font-semibold uppercase tracking-[0.14em] transition', mode === 'regular' ? 'bg-volt text-volt-ink' : 'text-muted')}
+            className={cn('min-h-11 rounded-full px-4 text-sm font-semibold uppercase tracking-[0.14em] transition max-sm:px-3 max-sm:text-xs max-sm:tracking-[0.06em]', mode === 'regular' ? 'bg-volt text-volt-ink' : 'text-muted')}
           >
             Venta
           </button>
@@ -41,13 +41,13 @@ export function KioskHeader({ openedAt, onCloseCash, userMenu, mode, onChooseSta
             type="button"
             aria-pressed={mode === 'staff'}
             onClick={onChooseStaff}
-            className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold uppercase tracking-[0.14em] transition', mode === 'staff' ? 'bg-staff text-staff-ink' : 'text-muted')}
+            className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold uppercase tracking-[0.14em] transition max-sm:px-3 max-sm:text-xs max-sm:tracking-[0.06em]', mode === 'staff' ? 'bg-staff text-staff-ink' : 'text-muted')}
           >
-            <UserIcon className="size-4" />
+            <UserIcon className="size-4 max-sm:hidden" />
             Personal
           </button>
         </div>
-        <Button variant="ghost" onClick={onCloseCash} className="text-muted">
+        <Button variant="ghost" onClick={onCloseCash} className="min-w-touch text-muted max-sm:px-0">
           <LockIcon className="size-4" />
           <span className="max-sm:sr-only">Cerrar caja</span>
         </Button>

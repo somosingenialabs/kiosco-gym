@@ -40,7 +40,7 @@ export function CashSessionsTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-card border border-line">
+    <div className="relative overflow-x-auto rounded-card border border-line">
       <table className="w-full min-w-[56rem] border-collapse text-left text-sm">
         <thead className="bg-panel-2 text-xs uppercase tracking-wider text-muted">
           <tr>
