@@ -335,6 +335,9 @@ async function flujos() {
     await check('inventario: edición sin stockQuantity; ajuste con signo correcto; archivar/reactivar', async () => {
       await page.getByRole('button', { name: 'Inventario' }).click()
       await page.getByRole('heading', { name: 'Inventario' }).waitFor()
+      const stocks = await page.locator('tbody tr td:nth-child(7) .tnum.font-display').allInnerTexts()
+      const nums = stocks.map((s) => Number(s.replace(/\./g, '')))
+      assert.ok(nums.length > 1 && nums.every((n, i) => i === 0 || nums[i - 1]! <= n), `stock sin ordenar: ${nums.join(', ')}`)
       await page.getByRole('button', { name: 'Editar Barra Crunch Cookies & Cream' }).click()
       const panel = page.getByRole('dialog', { name: 'Editar producto' })
       assert.equal(await panel.getByLabel(/Stock inicial/).count(), 0, 'no hay campo de stock inicial al editar')

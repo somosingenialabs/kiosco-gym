@@ -16,7 +16,7 @@ El requisito central es **cero fallas**: nunca stock negativo, nunca una venta d
 - **Venta al personal:** modo aparte, marcado con una banda celeste fija. Se elige el empleado de una lista, se cobra a precio de costo y se anota a su cuenta. No entra dinero a la caja: el cierre lo muestra en una línea aparte. Después de cada venta al personal, el kiosco vuelve solo al modo normal.
 
 **Administración (`/admin`, solo rol admin)**
-- **Inventario:** alta y edición de productos con foto (incluida la cámara del celular), nutrición, precio y costo. El stock no se edita: se ajusta con motivo (reposición, ajuste, pérdida o vencimiento). Los productos no se borran: se archivan.
+- **Inventario:** lista ordenada por stock, de menor a mayor; alta y edición de productos con foto (incluida la cámara del celular), nutrición, precio y costo. El stock no se edita: se ajusta con motivo (reposición, ajuste, pérdida o vencimiento). Los productos no se borran: se archivan.
 - **Movimientos de stock:** historial de cada cambio de stock, con su motivo.
 - **Cajas:** historial de aperturas y cierres, con desglose por medio de pago.
 - **Ventas:** historial agrupado por cobro, con filtro por tipo (venta o personal).
